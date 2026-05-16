@@ -1,1 +1,50 @@
-Welcome to the modlens-mcp wiki!
+# modlens-mcp
+
+MCP server and CLI for browsing, decompiling, and analyzing Minecraft mod JARs — and vanilla Minecraft itself.
+
+Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled source in a local PostgreSQL database. Query everything via AI (MCP) or the command line.
+
+---
+
+## What can it do?
+
+| Area | What you get |
+|------|-------------|
+| **Mod analysis** | Ingest mod JARs, decompile with Vineflower, search source, inspect bytecode, diff versions |
+| **Mixin & AT/AW** | List mixin targets, detect conflicts across mods, validate access wideners |
+| **Vanilla MC** | Search/decompile any vanilla class, get `@Inject`/`@Shadow` strings, find references, diff versions |
+| **Platform sync** | Look up mods on Modrinth and CurseForge, check for updates, download sources |
+| **Vanilla data** | Browse tags, recipes, loot tables, biomes, blockstates, lang, enchantments, advancements, and more |
+| **Mappings** | Translate between official/intermediary/Yarn/Mojmap, Parchment parameter names |
+| **Minecraft registry** | Block states, commands, sounds, item components |
+| **Primers & Docs** | Version migration guides, documentation database |
+| **Reports** | Markdown reports: mod summary, mixin matrix, tag conflicts |
+
+It fully replaces mcsrc-mcp — every feature on mcsrc.dev is covered by the `mc_source` tool.
+
+---
+
+## Wiki Pages
+
+| Page | Description |
+|------|-------------|
+| [[Setup]] | Install prerequisites, start PostgreSQL, build, first run |
+| [[MCP-Configuration]] | Connect to VS Code Copilot, Claude Desktop, Claude CLI, Cursor |
+| [[Tool-Guide]] | Common workflows with example prompts |
+| [[Tool-Reference]] | All 18 tools and their actions |
+
+---
+
+## Quick start
+
+```bash
+git clone https://github.com/Mattabase/modlens-mcp
+cd modlens-mcp
+npm install
+docker compose up -d
+echo DATABASE_URL=postgresql://modlens:modlens@localhost:5433/modlens > .env
+npx prisma db push
+npm run build
+```
+
+Then add the server to your MCP client — see [[MCP-Configuration]].
