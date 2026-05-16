@@ -126,6 +126,18 @@ npm run build
 
 ---
 
+## After rebuilding — VS Code cache reset
+
+After running `npm run build`, VS Code's Copilot MCP integration caches the previous server state. New tools won't appear until you clear it:
+
+1. Open the Command Palette (`Ctrl+Shift+P`)
+2. Run **`MCP: Reset Cache`** — clears the tool list and connection state
+3. Run **`Developer: Reload Window`** — fully restarts the extension host
+
+Both steps are needed. Skipping either means the old tool list is still served and newly added tools won't be visible to the agent.
+
+---
+
 ## Environment variables reference
 
 | Variable | Required | Description |
