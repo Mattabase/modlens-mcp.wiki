@@ -248,6 +248,116 @@ Then search:
 
 > Index all mod tags from ingested mods for MC 26.1.2
 
+> What mods contribute to the `c:ores/iron` item tag?
+
+> Expand `#forge:storage_blocks` recursively into all its members
+
+> Are there any `replace:true` tag conflicts in my item tags?
+
+---
+
+## Advanced bytecode analysis
+
+### Cross-mod reference analysis
+
+> Which mods in the database reference `net/minecraft/world/entity/LivingEntity:hurt`?
+
+### Transitive implementors
+
+> Find all mod classes that transitively implement `net/minecraft/world/item/crafting/Recipe` (full BFS chain)
+
+Set `transitive=true` to walk the entire inheritance tree, not just direct implementors.
+
+### Annotation search
+
+> Find all classes across all mods annotated with `net/neoforged/bus/api/SubscribeEvent`
+
+> Find all `@SubscribeEvent` methods listening to `LivingDeathEvent` across all mods
+
+### Integration detection
+
+> What optional mod integrations does mod 5 support? (JEI, Jade, REI, Curios, etc.)
+
+### Network and config inspection
+
+> Show all network payload classes for mod 5
+
+> Extract the config schema for mod 5
+
+---
+
+## Modpack analysis
+
+### Pack compatibility audit
+
+> Run a full pack compatibility audit for NeoForge 26.1.2
+
+This combines mixin conflicts, AT/AW access conflicts, tag conflicts, and dependency issues in one report.
+
+### Asset conflict detection
+
+> Find all texture conflicts across ingested mods
+
+> Find all model conflicts for NeoForge mods
+
+A conflict means 2+ mods ship the same `assets/` path — the last-loaded mod silently wins.
+
+### Vanilla override tracking
+
+> Which mods override vanilla recipes?
+
+> Which mods override anything under `data/minecraft/loot_tables`?
+
+### Sidedness analysis
+
+> Is mod 5 client-only or does it need to be on the server?
+
+> Classify all ingested mods by sidedness
+
+### Pack changelog
+
+> Generate a changelog between old pack (mod DB ids 1,2,3) and new pack (DB ids 1,2,4,5)
+
+### Mod complexity ranking
+
+> Rank all NeoForge mods by mixin + AT/AW complexity for crash triage
+
+---
+
+## KubeJS scripts
+
+### Index a scripts directory
+
+> Index the KubeJS scripts at `C:/modpacks/mypack/kubejs`
+
+This produces a per-file breakdown of what each script touches — recipe overrides, loot table changes, tag additions, item/block registration, worldgen events, etc.
+
+### Search scripts
+
+> Search KubeJS scripts in `C:/modpacks/mypack/kubejs` for "steel_ingot"
+
+---
+
+## Reports
+
+> Generate a mixin conflict report for MC 26.1.2
+
+> Generate a full dependency graph for all NeoForge mods
+
+> Save a pack compatibility report to `C:/reports/pack-audit.md`
+
+---
+
+## FTS search over decompiled vanilla source
+
+> Fast-search MC 26.1.2 source for "getDrops"
+
+> Search indexed MC 26.1.2 source for the regex `BlockBehaviour.*getDrops`
+
+> Index MC 26.1.2 source into PostgreSQL for fast search
+
+**Note:** Fast FTS search requires the GIN index to be created once after first indexing. See [[Setup]] for the one-time SQL command. Without it, `search_indexed` works but runs as a sequential scan.
+
 > Find conflicts in `minecraft:blocks/mineable/pickaxe` across all mods
 
 > What mods contribute entries to the `forge:ingots/iron` tag?

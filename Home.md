@@ -11,14 +11,16 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 | Area | What you get |
 |------|-------------|
 | **Mod analysis** | Ingest mod JARs, decompile with Vineflower, search source, inspect bytecode, diff versions |
-| **Mixin & AT/AW** | List mixin targets, detect conflicts across mods, validate access wideners |
+| **Mixin & AT/AW** | List mixin targets, detect conflicts, AT/AW access conflicts across mods, validate access wideners |
 | **Vanilla MC** | Search/decompile any vanilla class, get `@Inject`/`@Shadow` strings, find references, diff versions |
 | **Platform sync** | Look up mods on Modrinth and CurseForge, check for updates, download sources |
 | **Vanilla data** | Browse tags, recipes, loot tables, biomes, blockstates, lang, enchantments, advancements, and more |
 | **Mappings** | Translate between official/intermediary/Yarn/Mojmap, Parchment parameter names |
 | **Minecraft registry** | Block states, commands, sounds, item components |
 | **Primers & Docs** | Version migration guides, documentation database |
-| **Reports** | Markdown reports: mod summary, mixin matrix, tag conflicts |
+| **Modpack tools** | Asset conflict detection, vanilla override tracking, sidedness analysis, pack changelog, complexity scoring |
+| **KubeJS** | Index and search KubeJS script directories — see what recipes, loot tables, and events a pack overrides |
+| **Reports** | Markdown reports: pack compatibility audit, mixin matrix, dependency graph, mod complexity, tag conflicts |
 
 ---
 

@@ -34,10 +34,17 @@ All 18 MCP tools and their actions. Every tool takes a required `action` paramet
 | `search_class` | dbId, query | Find class by name (CamelCase/prefix/substring) |
 | `class_members` | dbId, className | Methods/fields with `@Inject` targets, `@Shadow`, AT/AW strings |
 | `bytecode` | dbId, className | Raw `javap` output |
-| `find_refs` | dbId, target | All classes referencing a class/method/field |
-| `inheritance` | dbId, className | Superclass, interfaces, subclasses |
+| `find_refs` | dbId, target | Classes referencing a class/method/field within one mod JAR |
+| `cross_refs` | target, mcVersion?, loader?, limit | Which mods in the DB reference a given class/method/field — cross-mod coupling analysis |
+| `inheritance` | dbId, className | Superclass, interfaces, subclasses, implementors |
 | `diff` | dbIdA, dbIdB | Added/removed classes between two mod versions |
-| `find_implementors` | target, modId?, limit | Find mod classes extending/implementing a target across the DB |
+| `find_implementors` | target, modId?, limit, transitive? | Find mod classes extending/implementing a target. Set `transitive=true` to walk the full BFS inheritance chain |
+| `scan_registrations` | dbId | Scan for registration patterns — DeferredRegister, `@SubscribeEvent`, commands, keybindings, network payloads, config builders |
+| `annotated_by` | annotation, modId?, limit | Find all classes annotated with a given annotation across the DB. Works without decompilation |
+| `event_listeners` | event, modId?, limit | Find `@SubscribeEvent` methods listening to a specific event class across the DB |
+| `optional_integrations` | dbId | Detect optional/conditional mod integrations (JEI, Jade, REI, Curios, etc.) via bytecode reference analysis |
+| `network_payloads` | dbId | Inventory all network packet/payload classes — CustomPacketPayload implementors, StreamCodec types, channel registrations |
+| `config_schema` | dbId | Extract config key schema from ModConfigSpec/ForgeConfigSpec/ClothConfig builder classes |
 
 ---
 
@@ -48,6 +55,8 @@ All 18 MCP tools and their actions. Every tool takes a required `action` paramet
 | `targets` | modId | MC classes a mod injects into |
 | `resolve` | dbId | Parse `@Mixin` bytecode → update DB |
 | `conflicts` | targetClass | All mods injecting into the same MC class |
+| `targets_in_package` | packagePrefix, mcVersion? | Find all mods whose mixin targets fall under a given package prefix |
+| `at_conflicts` | mcVersion?, loader? | Find AT/AW entries shared by 2+ mods — highlights access-level disagreements |
 | `at_entries` | dbId | NeoForge/Forge AT entries |
 | `aw_entries` | dbId | Fabric/Quilt AW entries |
 
@@ -202,36 +211,30 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 
 | action | Key params | Description |
 |--------|-----------|-------------|
-| `list_files` | dbId, path? | List files/directories inside JAR |
-| `get_file` | dbId, path | Read a file from the JAR |
-| `list_recipes` | dbId | List recipe JSON files |
-| `list_loot_tables` | dbId | List loot table files |
-| `list_advancements` | dbId | List advancement files |
-| `get_registry_entries` | dbId, registry | Mod's registry entries for a given registry |
+| `list_files` | modId, prefix? | List files inside JAR, optionally scoped to a path prefix |
+| `get_file` | modId, path | Read any JAR file by internal path — JSON parsed automatically |
+| `lang` | modId, filter?, limit | Translation strings from en_us.json |
+| `sounds` | modId, namespace? | sounds.json — all registered sound events |
+| `atlas` | modId, atlas?, namespace? | Texture atlas JSON |
+| `registry_entries` | modId, type?, filter?, limit | Items/blocks/entities/sounds/etc. registered by a mod via lang key inspection — no decompilation needed |
+| `manifest` | modId | Mod loader manifest (neoforge.mods.toml, fabric.mod.json, etc.) |
+| `list_configs` | modId | Default config files shipped inside the JAR |
+| `get_config` | modId, path | Read a specific config file from the JAR |
 
 ---
 
 ## 14. `mod_data` — Mod Structured Data
 
-List and get operations for 11 data types from mod JARs:
+Four top-level actions:
 
-| Data type | list action | get action |
-|-----------|------------|------------|
-| Recipes | `list_recipes` | `get_recipe` |
-| Loot tables | `list_loot_tables` | `get_loot_table` |
-| Advancements | `list_advancements` | `get_advancement` |
-| Blockstates | `list_blockstates` | `get_blockstate` |
-| Models | `list_models` | `get_model` |
-| Biomes | `list_biomes` | `get_biome` |
-| Structures | `list_structures` | `get_structure` |
-| Lang | `get_lang` | — |
-| Sounds | `get_sounds` | — |
-| Data tags | `list_data_tags` | `get_data_tag` |
-| Particles | `list_particles` | `get_particle` |
-| Damage types | `list_damage_types` | `get_damage_type` |
-| Enchantments | `list_enchantments` | `get_enchantment` |
+| action | Key params | Description |
+|--------|-----------|-------------|
+| `list` | modId, type, namespace?, filter? | List all items of a data type in a mod JAR |
+| `get` | modId, type, id or modelPath, namespace? | Fetch full JSON for a specific item |
+| `diff` | dbIdA, dbIdB, dataType? | Compare data files between two mod versions — shows added/removed/changed |
+| `trace_item` | itemId, maxDepth? | Recursively build the full crafting dependency tree for an item across all mods |
 
-All actions take `dbId` plus an optional `path` or `id`.
+Supported `type` values: `recipe` `loot_table` `advancement` `blockstate` `model` `biome` `structure` `data_tag` `particle` `damage_type` `enchantment` `configured_feature` `placed_feature` `structure_set` `noise` `density_function` `processor_list` `template_pool` `dimension_type` `dimension` `trim_material` `trim_pattern` `painting_variant` `wolf_variant` `cat_variant` `chat_type`
 
 ---
 
@@ -239,13 +242,14 @@ All actions take `dbId` plus an optional `path` or `id`.
 
 | action | Key params | Description |
 |--------|-----------|-------------|
-| `index` | dbId, mcVersion | Index tags from one mod |
-| `index_all` | mcVersion | Index tags from all ingested mods |
-| `namespaces` | mcVersion | List all tag namespaces |
-| `contributors` | tagId, mcVersion | Which mods contribute to a tag |
-| `list` | modId, mcVersion | All tags from a specific mod |
-| `conflicts` | tagId, mcVersion | Entry conflicts across mods for a tag |
-| `search` | query, mcVersion, namespace, limit | Search tags by name |
+| `index` | modId | Index tags from one mod |
+| `index_all` | — | Index tags from all ingested mods |
+| `namespaces` | — | List all tag namespaces and registries present |
+| `contributors` | tagPath, registry? | Which mods contribute to a specific tag |
+| `expand` | tagPath, registry?, maxDepth? | Recursively unfurl a tag through all nested `#tag` refs into a flat member list |
+| `mod_list` | modId, registry? | All tags registered by a specific mod |
+| `find_conflicts` | registry? | Find `replace:true` conflicts across all mods |
+| `search` | query, registry?, limit | Search tag paths by substring |
 
 ---
 
@@ -273,13 +277,46 @@ All actions take `dbId` plus an optional `path` or `id`.
 
 ## 18. `reports` — Markdown Report Generation
 
+Uses a `report` parameter (not `action`). All reports accept an optional `savePath` to write the `.md` file to disk.
+
+| report | Key params | Description |
+|--------|-----------|-------------|
+| `mixin_conflicts` | mcVersion?, loader?, minConflicts? | Cross-mod mixin conflict matrix |
+| `tag_conflicts` | registry? | `replace:true` tag conflicts |
+| `version_conflicts` | — | Duplicate modIds and unsatisfied dependencies |
+| `mod_overview` | modId | Full overview report for a single mod |
+| `gradle_deps` | groupFilter?, modIdFilter? | Gradle dependency comparison |
+| `pack_compat` | mcVersion?, loader?, dbIds? | One-shot pack audit — mixin + AT/AW + tag + dep issues in one report |
+| `dep_graph` | mcVersion?, modId? | Full mod dependency graph with Mermaid diagram |
+| `sidedness` | mcVersion?, loader? | Classify all mods as client_only / client_optional / common / server_only |
+| `mod_complexity` | mcVersion?, loader? | Rank mods by class count + mixin + AT/AW footprint |
+| `pack_changelog` | oldIds, newIds | Diff two pack snapshots — added/removed/updated mods |
+
+---
+
+## 19. `pack_tools` — Modpack Analysis
+
 | action | Key params | Description |
 |--------|-----------|-------------|
-| `mod_summary` | mcVersion | Full mod inventory report |
-| `mixin_matrix` | mcVersion | Mixin conflict matrix |
-| `tag_conflicts` | mcVersion | Tag conflict report |
-| `dependency_graph` | mcVersion | Mod dependency overview |
-| `platform_sync` | mcVersion | Modrinth/CurseForge sync status |
+| `asset_conflicts` | assetType?, mcVersion?, loader?, limit? | Find `assets/` paths shipped by 2+ mods — textures, models, sounds, shaders. Last-loaded mod silently wins |
+| `vanilla_overrides` | overrideType?, dataSubtype?, mcVersion?, loader? | Find mods overriding `data/minecraft/` or `assets/minecraft/` — vanilla recipes, loot tables, textures |
+| `sidedness` | modId | Determine if a single mod is client_only / client_optional / common / server_only |
+| `pack_sidedness` | mcVersion?, loader? | Classify all mods in the DB by sidedness in one pass |
+| `complexity` | mcVersion?, loader? | Class/mixin/AT/AW complexity score per mod — ranked for perf/crash triage |
+| `pack_changelog` | oldIds, newIds | Diff two pack snapshots by DB id lists — added/removed/updated mods |
+
+`assetType` filter: `textures` \| `models` \| `sounds` \| `blockstates` \| `shaders` \| `all`
+
+---
+
+## 20. `kubejs` — KubeJS Script Analysis
+
+| action | Key params | Description |
+|--------|-----------|-------------|
+| `index` | scriptsDir | Scan a KubeJS scripts directory — produces a per-file breakdown of which event categories are touched (recipes, loot, tags, item/block registration, worldgen, etc.) |
+| `search` | scriptsDir, query, limit? | Full-text search across all scripts in a directory |
+
+`scriptsDir`: absolute path to the `kubejs/` folder or a subfolder like `kubejs/server_scripts/`
 
 ---
 

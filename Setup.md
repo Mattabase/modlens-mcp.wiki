@@ -68,6 +68,13 @@ npx prisma db push
 
 This creates all tables in your PostgreSQL database. Run this once on first setup, and again after any future schema changes.
 
+> **Optional — FTS index for `mc_source/search_indexed`:** If you plan to use the fast full-text search over decompiled vanilla source, create the GIN index once after migration. Without it, `search_indexed` falls back to a sequential scan (noticeably slow for large source sets):
+> ```bash
+> docker exec modlens-postgres psql -U modlens -d modlens -c \
+>   "CREATE INDEX CONCURRENTLY IF NOT EXISTS mc_source_files_tsv_idx ON mc_source_files USING GIN (to_tsvector('simple', content));"
+> ```
+> This only needs to be run once. It takes a few seconds on an empty DB and a few minutes if source is already indexed.
+
 ### 5. Build
 
 ```bash
