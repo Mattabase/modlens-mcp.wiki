@@ -5,12 +5,29 @@
 | Requirement | Notes |
 |-------------|-------|
 | **Node.js 22+** | Runtime for the MCP server. Download from [nodejs.org](https://nodejs.org) |
-| **Docker Desktop** | Runs the PostgreSQL database (and optionally Ollama). Download from [docker.com](https://www.docker.com/products/docker-desktop/) |
 | **JDK 21+** | Required for decompilation and bytecode analysis. [Eclipse Adoptium](https://adoptium.net/) recommended |
-| **Vineflower** | Decompiler — **auto-downloaded** on first use, no action needed |
-| **mcsrc-indexer.jar** | Bytecode indexer — **auto-downloaded** on first use, no action needed |
+| **Vineflower** | Decompiler — **auto-downloaded** on first use |
+| **mcsrc-indexer.jar** | Bytecode indexer — **auto-downloaded** on first use |
+| **Docker Desktop** | Only required for `full` and `standard` profiles. Not needed for SQLite or PGlite. |
 
-> **JDK discovery order:** `C:/Program Files/Eclipse Adoptium` → `C:/Program Files/Java` → `C:/Program Files/Microsoft` → `JAVA_HOME` env var → `java` on PATH. Any JDK 21+ in those locations will be used automatically.
+> **JDK discovery order:** `C:/Program Files/Eclipse Adoptium` → `C:/Program Files/Java` → `C:/Program Files/Microsoft` → `JAVA_HOME` env var → `java` on PATH.
+
+---
+
+## Choosing a backend profile
+
+The setup wizard lets you pick a profile on first run. Each profile uses a different database backend:
+
+| Profile | Backend | Docker required? | Semantic search | Best for |
+|---------|---------|-----------------|-----------------|---------|
+| **Full power** | PostgreSQL (Docker) | Yes | Optional (Ollama) | Teams, heavy workloads |
+| **Standard** | PostgreSQL (Docker) | Yes | No | Docker users without Ollama |
+| **Existing Postgres** | PostgreSQL (BYO) | No | Optional | Self-hosted Postgres |
+| **Zero-friction** | PGlite (embedded) | No | Optional | Solo use, CI, no Docker |
+| **Lightweight** | SQLite (embedded) | No | No | Minimal footprint |
+| **Custom** | Any | Depends | Depends | Power users |
+
+All backends use the same Prisma schema and the same MCP tools — the backend is transparent to Copilot.
 
 ---
 
@@ -31,17 +48,42 @@ npm run build
 npm run setup
 ```
 
-The wizard auto-detects whether this is a first-time install or an existing setup:
+---
 
-**Fresh install** — walks through all steps in order:
+## Fresh install walkthrough
+
+### Profile picker
+
+The first prompt on a fresh install is the profile selector:
 
 ```
 ◆ modlens setup wizard
 
-◇ Docker is running
+◆ Choose a setup profile
+  ● Full power  — Docker Postgres + optional semantic search    recommended
+  ○ Zero-friction  — PGlite (embedded Postgres, no Docker)     great for solo use or CI
+  ○ Lightweight  — SQLite (fully embedded, no Docker)          smallest footprint
+  ○ Standard  — Docker Postgres, no semantic search
+  ○ Existing Postgres server  — connect to a running instance  bring your own database
+  ○ Custom  — choose individual steps                          power users
+```
+
+After selecting:
+- **Full / Standard** → wizard continues with Docker setup
+- **Zero-friction** → prompts for a PGlite data directory (default `~/.modlens-data`)
+- **Lightweight** → prompts for a SQLite file path (default `~/.modlens-data/modlens.db`)
+- **Existing Postgres** → prompts for your `postgresql://` URL
+- **Custom** → shows the full section multiselect
+
+The selected profile is saved as `MODLENS_PROFILE` in `.env`.
+
+### Full power / Standard profiles (Docker)
+
+```
 ◆ Enable semantic search? (Ollama + pgvector)  ›  Yes / No
 ◆ How should Ollama run?  ›  Docker / Local install / Remote
 ◆ Embedding model  ›  nomic-embed-text / mxbai-embed-large / custom
+◇ Docker is running
 ◇ Containers started
 ◇ Ollama ready — pulling nomic-embed-text…
 ◇ .env written
@@ -55,63 +97,150 @@ The wizard auto-detects whether this is a first-time install or an existing setu
 ◆ modlens is ready with semantic search!
 ```
 
-**Existing setup / reconfigure** — shows current config and asks what to change:
+### Zero-friction profile (PGlite)
+
+```
+◆ PGlite data directory (created if it does not exist)
+  › C:\Users\you\.modlens-data
+
+◇ .env written  (DATABASE_URL=pglite:///C:/Users/you/.modlens-data)
+◇ Database schema applied
+◇ pgvector ready
+◆ Seed default docs and primers?  ›  Yes / No
+◆ Configure MCP client?  ›  …
+```
+
+PGlite ships pgvector natively — no Docker required. Semantic search works the same as Postgres.
+
+### Lightweight profile (SQLite)
+
+```
+◆ SQLite database file path (created if it does not exist)
+  › C:\Users\you\.modlens-data\modlens.db
+
+◇ .env written  (DATABASE_URL=file:C:/Users/you/.modlens-data/modlens.db)
+◇ Database schema applied (SQLite schema)
+◇ SQLite FTS5 and sqlite-vec ready
+◆ Seed default docs and primers?  ›  Yes / No
+◆ Configure MCP client?  ›  …
+```
+
+SQLite uses FTS5 for full-text search and sqlite-vec for vector search (if the optional `sqlite-vec` package is installed). Semantic search requires Ollama.
+
+---
+
+## Reconfigure
+
+Running `npm run setup` again detects the existing `.env` and shows the reconfigure menu:
 
 ```
 ◆ modlens — reconfigure
 
 Current config:
+  Profile:            Full power — Docker Postgres + optional semantic search
   DATABASE_URL:       postgresql://modlens:modlens@localhost:5433/modlens
   OLLAMA_URL:         http://localhost:11434
   OLLAMA_EMBED_MODEL: nomic-embed-text
 
 ◆ What would you like to do?
-  ○ Full wizard — re-run all steps  (safe for upgrades, all ops are idempotent)
-  ● Pick tasks  — choose which steps to run
-
-◆ Select sections to run
-  ○ Start / verify Docker containers
-  ● Semantic search config      current: http://localhost:11434
-  ○ Re-apply Prisma schema
-  ○ pgvector extension + embedding columns
-  ○ Re-seed default docs and primers
-  ○ Re-generate embeddings (docs + primers)
-  ● Update MCP client config
-
-◇ Done! Restart your MCP client if you changed the server config.
+  ○ Full wizard   — re-run all steps        safe for upgrades, all ops are idempotent
+  ○ Pick tasks    — choose which steps to run
+  ● Switch profile — change backend or feature set
 ```
 
-Common reconfigure scenarios:
+### Full wizard
+
+Re-runs all steps. Safe for upgrades — all operations are idempotent.
+
+### Pick tasks
+
+| Section | What it does |
+|---------|-------------|
+| Start / verify Docker containers | `docker compose up -d` |
+| Semantic search config | Re-configure Ollama URL and model |
+| Re-apply Prisma schema | `prisma db push` |
+| pgvector / sqlite-vec extension | Enables vector extension + embedding columns |
+| Re-seed default docs and primers | Upserts built-in docs/primers (safe, won't delete custom entries) |
+| Re-generate embeddings | Re-embeds all docs/primers |
+| Update MCP client config | Re-writes VS Code / Claude Desktop config |
+
+Common scenarios:
 
 | Goal | Sections to select |
 |------|-------------------|
-| Add semantic search to an existing install | Semantic, pgvector, Backfill |
+| Add semantic search | Semantic, pgvector, Backfill |
 | Switch Ollama from local to Docker | Semantic, Containers |
 | Change embedding model | Semantic, Backfill |
 | Point a new MCP client at the server | MCP client config |
 | Upgrade after `git pull` | Full wizard |
 | Re-seed after reset | Seed, Backfill |
 
+### Switch profile
+
+Changes the backend. The wizard will:
+
+1. **Auto-backup** the current database (see [Backup & restore](#backup--restore))
+2. Prompt for new profile and connection details
+3. Optionally **migrate** existing data (mods, docs, primers) to the new backend
+4. Optionally **clean up** old backend data
+5. Write the new `DATABASE_URL` and `MODLENS_PROFILE` to `.env`
+6. Run the new profile's setup sections
+
+> MC source files are not migrated (too large — re-run indexing on the new backend).
+
 ---
 
-## What the wizard does
+## What the wizard does (step reference)
 
 | Step | What happens |
 |------|-------------|
-| **Docker check** | Verifies Docker is running — exits with a helpful message if not |
-| **Semantic search** | Asks if you want Ollama. If yes, asks how to run it (Docker container, existing local install, or remote URL) |
-| **Ollama via Docker** | Adds the `ollama/ollama` service to your compose stack with `--profile semantic`. Starts both `postgres` and `ollama` containers |
-| **Model pull** | Pulls the selected embedding model via Ollama's streaming HTTP API (shows progress) |
-| **`.env` write** | Creates `DATABASE_URL`, `OLLAMA_URL`, `OLLAMA_EMBED_MODEL` |
-| **Schema** | Runs `npx prisma db push` to create all database tables |
-| **pgvector** | Runs `npm run db:vector` — enables the `vector` extension and adds `embedding` columns + HNSW indexes (skipped if semantic was disabled) |
-| **Seed** | Optionally seeds built-in documentation entries and NeoForge/Forge/Fabric migration primers |
-| **Embed backfill** | Optionally generates vector embeddings for all seeded docs/primers so semantic search works immediately |
-| **MCP client** | Optionally writes the server config directly into VS Code's `mcp.json` or Claude Desktop's config file |
+| **Docker check** | Only run for profiles that use Docker. Exits with a helpful message if Docker is not running |
+| **Semantic search** | Asks if you want Ollama. If yes, asks how to run it (Docker / local / remote) and which model |
+| **Containers** | `docker compose [--profile semantic] up -d`. Waits for Postgres and Ollama to be healthy |
+| **Model pull** | Pulls the selected embedding model via Ollama's streaming HTTP API |
+| **`.env` write** | Creates `DATABASE_URL`, `OLLAMA_URL`, `OLLAMA_EMBED_MODEL`, `MODLENS_PROFILE` |
+| **Schema** | `prisma db push` (uses `prisma/backends/schema.sqlite.prisma` for SQLite) |
+| **pgvector / sqlite-vec** | Runs `enable-pgvector.mjs` (Postgres/PGlite) or `enable-sqlite-vec.mjs` (SQLite) |
+| **Seed** | Upserts built-in documentation entries and migration primers |
+| **Embed backfill** | Generates vector embeddings for seeded docs/primers (requires Ollama) |
+| **MCP client** | Writes the server config into VS Code's `mcp.json` or Claude Desktop's config file |
 
 ---
 
-## Manual setup (if you prefer not to use the wizard)
+## Backup & restore
+
+Run at any time:
+
+```bash
+npm run db:backup
+```
+
+Backups are written to `~/.modlens-backups/` (override with `MODLENS_BACKUP_DIR`). A `README.md` with restore commands is appended automatically.
+
+| Backend | Backup method | Output |
+|---------|--------------|--------|
+| PostgreSQL | `pg_dump` | `.sql` file |
+| PGlite | Directory copy | timestamped directory |
+| SQLite | File copy | `.db` file |
+
+Backups are also created automatically when switching profiles via the wizard.
+
+---
+
+## Cross-backend migration
+
+To migrate data between backends manually:
+
+```bash
+SOURCE_DATABASE_URL=postgresql://... DATABASE_URL=file:modlens.db node scripts/migrate-backend.mjs
+```
+
+Migrates: `mods`, `mod_classes`, `mod_tags`, `doc_entries`, `primers`.  
+Skips: `mc_versions`, `mc_source_files` (re-index after switching).
+
+---
+
+## Manual setup (Postgres)
 
 ### 1. Start PostgreSQL
 
@@ -119,77 +248,58 @@ Common reconfigure scenarios:
 docker compose up -d
 ```
 
-> **With Ollama in Docker:** use `docker compose --profile semantic up -d` to start both PostgreSQL and the Ollama container together.
-
 ### 2. Create `.env`
 
 ```bash
-# Required
 echo DATABASE_URL=postgresql://modlens:modlens@localhost:5433/modlens > .env
-
-# Optional — semantic search
 echo OLLAMA_URL=http://localhost:11434 >> .env
 echo OLLAMA_EMBED_MODEL=nomic-embed-text >> .env
-
-# Optional — platform API keys
-echo CURSEFORGE_API_KEY=your_key_here >> .env
-echo MODRINTH_TOKEN=your_token_here >> .env
 ```
 
-Copy `.env.example` as a starting point — it documents all available variables.
-
-### 3. Apply the database schema
+### 3. Apply schema and enable pgvector
 
 ```bash
 npx prisma db push
+npm run db:vector
+node dist/cli.js backfill-embeddings
 ```
 
-### 4. (Optional) Enable semantic search
+---
+
+## Manual setup (SQLite)
 
 ```bash
-# Pull the Ollama model (if not using Docker Ollama)
-ollama pull nomic-embed-text
-
-# Enable pgvector extension + add embedding columns
-npm run db:vector
-
-# Embed existing docs and primers
-node dist/cli.js backfill-embeddings
-
-# Embed indexed MC source for a specific version (takes a while)
-node dist/cli.js backfill-embeddings --type source --version 26.1.2
+echo DATABASE_URL=file:./modlens.db > .env
+npm run db:push:sqlite
+npm run db:vector:sqlite
 ```
 
-> `npm run db:vector` is safe to re-run. All statements use `IF NOT EXISTS`.
+---
+
+## Manual setup (PGlite)
+
+```bash
+echo DATABASE_URL=pglite:///home/you/.modlens-data > .env
+npx prisma db push
+npm run db:vector
+```
 
 ---
 
 ## Semantic search
 
-Semantic search lets you find docs, primers, and MC source by meaning rather than keywords — e.g. *"how do I register a custom block entity?"* instead of needing the exact class name.
+**How it works:** Ollama generates 768-dimensional vector embeddings locally. PostgreSQL/PGlite store them via `pgvector`. Searches use cosine similarity with an HNSW index. On SQLite, `sqlite-vec` provides ANN search.
 
-**How it works:** Ollama generates 768-dimensional vector embeddings locally. PostgreSQL stores them via the `pgvector` extension. Searches use cosine similarity (`<=>` operator) with an HNSW index.
-
-**Fallback behaviour:** If `OLLAMA_URL` is not reachable, all tools silently fall back to keyword/FTS search. Semantic search is fully optional — nothing breaks without it.
-
-**New tool actions enabled by semantic search:**
-
-| Tool | New actions |
-|------|------------|
-| `docs` | `semantic_search` — find docs by meaning · `backfill_embeddings` — embed all existing rows |
-| `primers` | `semantic_search` — find primers by meaning · `backfill_embeddings` — embed all existing rows |
-| `mc_source` | `index_semantic` — embed indexed source files (batched, resumable) · `search_semantic` — semantic class search |
+**Fallback:** If `OLLAMA_URL` is unreachable, all tools fall back to keyword/FTS search automatically.
 
 **Ollama model options:**
 
 | Model | Dimension | Notes |
 |-------|-----------|-------|
-| `nomic-embed-text` | 768 | Fast, good quality — recommended default |
-| `mxbai-embed-large` | 1024 | Higher quality, slower, larger |
+| `nomic-embed-text` | 768 | Fast, good quality — recommended |
+| `mxbai-embed-large` | 1024 | Higher quality, slower |
 
-> Changing models requires re-running `npm run db:vector` with a different `OLLAMA_EMBED_DIM` and re-embedding all rows.
-
-**GPU acceleration (NVIDIA):** Uncomment the `deploy.resources` block in `docker-compose.yml` under the `ollama` service. Requires [nvidia-container-toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html).
+**GPU acceleration (NVIDIA):** Uncomment the `deploy.resources` block in `docker-compose.yml` under the `ollama` service.
 
 ---
 
@@ -199,31 +309,17 @@ Semantic search lets you find docs, primers, and MC source by meaning rather tha
 node dist/cli.js stats
 ```
 
-Should print DB statistics (all zeros on a fresh install — that's normal).
-
 ---
 
 ## Docker management
 
 ```bash
-# Start PostgreSQL only
-docker compose up -d
-
-# Start PostgreSQL + Ollama
-docker compose --profile semantic up -d
-
-# Stop (data preserved in named volumes)
-docker compose down
-
-# Stop and delete all data
-docker compose down -v
-
-# View logs
+docker compose up -d                         # Postgres only
+docker compose --profile semantic up -d      # Postgres + Ollama
+docker compose down                          # stop (data preserved)
+docker compose down -v                       # stop + delete all data
 docker compose logs postgres
-docker compose logs ollama
 ```
-
-> **Security note:** The default credentials are `modlens:modlens`, binding only to `localhost:5433`. If you expose ports to a network, change `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in `docker-compose.yml` and update your `.env` to match.
 
 ---
 
@@ -231,25 +327,18 @@ docker compose logs ollama
 
 ```bash
 git pull
-npm install        # in case dependencies changed
-npx prisma db push # in case schema changed
+npm install
+npx prisma db push   # (or npm run db:push:sqlite for SQLite)
 npm run build
-```
-
-If pgvector columns were added in the update, re-run:
-```bash
-npm run db:vector
 ```
 
 ---
 
 ## After rebuilding — VS Code cache reset
 
-After running `npm run build`, VS Code's Copilot MCP integration caches the previous server state. New tools won't appear until you clear it:
-
 1. Open the Command Palette (`Ctrl+Shift+P`)
-2. Run **`MCP: Reset Cache`** — clears the tool list and connection state
-3. Run **`Developer: Reload Window`** — fully restarts the extension host
+2. Run **`MCP: Reset Cache`**
+3. Run **`Developer: Reload Window`**
 
 ---
 
@@ -257,153 +346,14 @@ After running `npm run build`, VS Code's Copilot MCP integration caches the prev
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DATABASE_URL` | **Yes** | PostgreSQL connection string |
+| `DATABASE_URL` | **Yes** | Connection string. Prefix determines backend: `postgresql://` → Postgres, `pglite://` → PGlite, `file:` → SQLite |
+| `MODLENS_PROFILE` | No | Active profile name (written by wizard). Informational only |
 | `OLLAMA_URL` | No | Ollama base URL (default `http://localhost:11434`). Enables semantic search when set and reachable |
 | `OLLAMA_EMBED_MODEL` | No | Embedding model name (default `nomic-embed-text`) |
 | `OLLAMA_EMBED_DIM` | No | Embedding dimension (default `768`). Must match model output |
 | `CURSEFORGE_API_KEY` | No | Enables `sync_curseforge` action in `platform` tool |
 | `MODRINTH_TOKEN` | No | Higher Modrinth API rate limits |
-| `JAVA_HOME` | No | Override JDK path (auto-detected otherwise) |
-| `DEBUG` | No | Set to any value to enable Prisma query logging |
-
----
-
-Next: [[MCP-Configuration]]
-
-
----
-
-## Installation
-
-### 1. Clone and install
-
-```bash
-git clone https://github.com/Mattabase/modlens-mcp
-cd modlens-mcp
-npm install
-```
-
-### 2. Start PostgreSQL
-
-```bash
-docker compose up -d
-```
-
-This starts a PostgreSQL 16 container on port **5433** using the included `docker-compose.yml`. Data is stored in a named Docker volume and persists across restarts.
-
-Verify it's running:
-```bash
-docker compose ps
-```
-
-> **Security note:** The default credentials are `modlens:modlens`. This is fine for a local dev tool that only binds to `localhost:5433`. If you expose the port to a network, change `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` in `docker-compose.yml` and update your `.env` to match.
-
-### 3. Create `.env`
-
-**Windows (PowerShell):**
-```powershell
-echo DATABASE_URL=postgresql://modlens:modlens@localhost:5433/modlens > .env
-```
-
-**macOS / Linux:**
-```bash
-echo DATABASE_URL=postgresql://modlens:modlens@localhost:5433/modlens > .env
-```
-
-**Optional — add API keys for platform sync:**
-```bash
-# CurseForge (needed for sync_curseforge action)
-echo CURSEFORGE_API_KEY=your_key_here >> .env
-
-# Modrinth (raises rate limits for batch operations)
-echo MODRINTH_TOKEN=your_token_here >> .env
-```
-
-### 4. Apply the database schema
-
-```bash
-npx prisma db push
-```
-
-This creates all tables in your PostgreSQL database. Run this once on first setup, and again after any future schema changes.
-
-> **Optional — FTS index for `mc_source/search_indexed`:** If you plan to use the fast full-text search over decompiled vanilla source, create the GIN index once after migration. Without it, `search_indexed` falls back to a sequential scan (noticeably slow for large source sets):
-> ```bash
-> docker exec modlens-postgres psql -U modlens -d modlens -c \
->   "CREATE INDEX CONCURRENTLY IF NOT EXISTS mc_source_files_tsv_idx ON mc_source_files USING GIN (to_tsvector('simple', content));"
-> ```
-> This only needs to be run once. It takes a few seconds on an empty DB and a few minutes if source is already indexed.
-
-### 5. Build
-
-```bash
-npm run build
-```
-
-Compiles TypeScript to `dist/`. The MCP server runs from `dist/server.js`.
-
----
-
-## Verifying the setup
-
-Run the CLI stats command to confirm the database connection and server are working:
-
-```bash
-node dist/cli.js stats
-```
-
-You should see DB statistics (all zeros on a fresh install — that's normal).
-
----
-
-## Docker management
-
-```bash
-# Start
-docker compose up -d
-
-# Stop (data preserved)
-docker compose down
-
-# Stop and delete all data (clean slate)
-docker compose down -v
-
-# View logs
-docker compose logs postgres
-```
-
----
-
-## Updating
-
-```bash
-git pull
-npm install        # in case dependencies changed
-npx prisma db push # in case schema changed
-npm run build
-```
-
----
-
-## After rebuilding — VS Code cache reset
-
-After running `npm run build`, VS Code's Copilot MCP integration caches the previous server state. New tools won't appear until you clear it:
-
-1. Open the Command Palette (`Ctrl+Shift+P`)
-2. Run **`MCP: Reset Cache`** — clears the tool list and connection state
-3. Run **`Developer: Reload Window`** — fully restarts the extension host
-
-Both steps are needed. Skipping either means the old tool list is still served and newly added tools won't be visible to the agent.
-
----
-
-## Environment variables reference
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `DATABASE_URL` | **Yes** | PostgreSQL connection string |
-| `CURSEFORGE_API_KEY` | No | Enables `sync_curseforge` action in `platform` tool |
-| `MODRINTH_TOKEN` | No | Higher Modrinth API rate limits |
+| `MODLENS_BACKUP_DIR` | No | Override backup directory (default `~/.modlens-backups`) |
 | `JAVA_HOME` | No | Override JDK path (auto-detected otherwise) |
 | `DEBUG` | No | Set to any value to enable Prisma query logging |
 
