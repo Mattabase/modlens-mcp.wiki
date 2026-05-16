@@ -20,8 +20,6 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 | **Primers & Docs** | Version migration guides, documentation database |
 | **Reports** | Markdown reports: mod summary, mixin matrix, tag conflicts |
 
-It fully replaces mcsrc-mcp — every feature on mcsrc.dev is covered by the `mc_source` tool.
-
 ---
 
 ## Wiki Pages
