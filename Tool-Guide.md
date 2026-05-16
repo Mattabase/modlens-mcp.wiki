@@ -396,6 +396,44 @@ Once multiple packs are synced, use existing tools across the combined mod set:
 
 ---
 
+## Individual mod search & download (no API key)
+
+Search for and download individual mods directly from the modpacks.ch CDN — no CurseForge API key required.
+
+### Search for a mod
+
+> Search FTB mod index for "jei"
+
+Returns enriched results (name, synopsis, installs) for the top hits alongside the raw ID list. IDs are CF integers or Modrinth strings.
+
+### Browse mod versions
+
+> Get FTB mod info for mod 238222
+
+Returns all available versions with direct CDN download URLs, MC version support, loaders, and sha1 hashes.
+
+> Get FTB mod info for mod 238222 filtered to mcVersion=26.1.2 and loader=neoforge
+
+Narrows the version list to only NeoForge 26.1.2 builds.
+
+### Download and ingest a mod
+
+> Download mod 238222 for MC version 26.1.2 with loader=neoforge
+
+Downloads the most recent matching JAR from the CF CDN and ingests it into ModLens. Returns the DB id.
+
+> Download mod 238222 with fileId=8014757
+
+Pins an exact CF file ID — skips version filtering entirely.
+
+> Download mod 238222 for MC 26.1.2 loader=neoforge with force=true
+
+Re-downloads even if the file is already cached (useful after a corrupt download).
+
+**Works for both CF (integer IDs) and Modrinth (string IDs) mods.**
+
+---
+
 ## Reports
 
 > Generate a mixin conflict report for MC 26.1.2

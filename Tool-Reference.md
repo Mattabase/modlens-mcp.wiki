@@ -338,8 +338,14 @@ Browse and sync modpacks from the FTB (modpacks.ch) and CurseForge namespaces. N
 | `featured` | limit? | List featured FTB packs |
 | `info` | packId, namespace? | Pack metadata + version list (name, MC version, modloader, installs, authors) |
 | `manifest` | packId, versionId, namespace? | Full file manifest for a specific version — all mods, configs, scripts, cf-extract ZIPs |
-| `search_ftb_mods` | query, limit? | Search the FTB mod index (returns CF int and/or Modrinth string IDs) |
-| `ftb_mod_info` | modId | Metadata for a single FTB mod |
+| `search_ftb_mods` | query, limit? | Search the FTB mod index (returns CF int and/or Modrinth string IDs). **Auto-enriches** results with name, synopsis, installs for the first 20 hits — no follow-up calls needed |
+| `ftb_mod_info` | modId, mcVersionFilter?, loader? | Full metadata for a single mod: versions with direct CDN download URLs, MC version support, loader, sha1. Optionally filter to specific MC version / loader |
+
+### Individual mod download (no API key needed)
+
+| action | Key params | Description |
+|--------|-----------|-------------|
+| `download_mod` | modId, mcVersionFilter?, loader?, fileId?, force? | Download a single mod JAR from the modpacks.ch CDN and ingest it into ModLens. Uses CF CDN URLs — no CurseForge API key required. `fileId` pins an exact CF file ID; `force=true` re-downloads a cached file |
 
 ### Sync
 
