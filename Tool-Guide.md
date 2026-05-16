@@ -338,6 +338,64 @@ This produces a per-file breakdown of what each script touches — recipe overri
 
 ---
 
+## Modpack sync & membership tracking
+
+ModLens can pull entire modpacks from FTB or CurseForge via the modpacks.ch public API (no API key needed) and track exactly which mods, configs, and files belong to each pack version.
+
+### Find and inspect a pack
+
+> Search for "All the Mods 10"
+
+Returns both FTB pack ids and CurseForge pack ids. Use `namespace=curseforge` for CF packs.
+
+> Get info for CurseForge pack 925200
+
+Shows metadata, version history, MC version, modloader, install count.
+
+> Get the manifest for CurseForge pack 925200 version 8091114
+
+Lists all 482 files by type — mods, configs, resource packs, overrides ZIP — with CF project ids and sha1 hashes.
+
+### Sync a pack (download + ingest all mods)
+
+> Sync all mods from CurseForge pack 925200 version 8091114
+
+This downloads every mod JAR, ingests them into the DB, and records all 482 manifest entries into `pack_files`. Runs with concurrency 3 by default; bump to 5–8 for faster downloads.
+
+To just record the manifest without downloading JARs (fast, metadata-only):
+
+> Sync CurseForge pack 925200 version 8091114 with fileTypes=["cf-extract"]
+
+### Query pack membership
+
+> List all pack versions recorded in the DB
+
+> List all mods in pack version DB id 1
+
+> List only the config files in pack version 1
+
+> Which packs contain the mod with CurseForge project id 64760?
+
+> Which packs contain the mod with DB id 42?
+
+After a sync you can use the `packVersionDbId` returned as a shortcut:
+
+> List all files in pack version 1 filtered to fileType=mod
+
+### Cross-pack analysis
+
+Once multiple packs are synced, use existing tools across the combined mod set:
+
+> Find all texture asset conflicts across all ingested mods
+
+> Which mods have mixin conflicts in the pack?
+
+> Run a full compatibility report for NeoForge 1.21.1
+
+> Generate a pack changelog between old mod id list [1,2,3] and new list [1,2,4,5]
+
+---
+
 ## Reports
 
 > Generate a mixin conflict report for MC 26.1.2

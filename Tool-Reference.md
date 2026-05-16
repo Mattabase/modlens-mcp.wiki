@@ -326,4 +326,45 @@ Uses a `report` parameter (not `action`). All reports accept an optional `savePa
 
 ---
 
+## 21. `modpacks_ch` — Modpack Search, Sync & Tracking
+
+Browse and sync modpacks from the FTB (modpacks.ch) and CurseForge namespaces. No API key required. Every `sync_pack_mods` call records the full manifest into two DB tables (`pack_versions`, `pack_files`) so you can query which mods belong to which pack version.
+
+### Search & browse
+
+| action | Key params | Description |
+|--------|-----------|-------------|
+| `search` | query, namespace?, limit? | Search FTB and CurseForge packs. Returns `ftbPacks` (FTB ids) and `cfPacks` (CurseForge ids) |
+| `featured` | limit? | List featured FTB packs |
+| `info` | packId, namespace? | Pack metadata + version list (name, MC version, modloader, installs, authors) |
+| `manifest` | packId, versionId, namespace? | Full file manifest for a specific version — all mods, configs, scripts, cf-extract ZIPs |
+| `search_ftb_mods` | query, limit? | Search the FTB mod index (returns CF int and/or Modrinth string IDs) |
+| `ftb_mod_info` | modId | Metadata for a single FTB mod |
+
+### Sync
+
+| action | Key params | Description |
+|--------|-----------|-------------|
+| `sync_pack_mods` | packId, versionId, namespace?, fileTypes?, skipServer?, skipOptional?, concurrency? | Download + ingest JARs from the manifest. Records **all** manifest files into `pack_files` (including non-downloaded ones with `status=not_synced`). Returns `packVersionDbId` |
+
+`fileTypes` default: `["mod","resource"]`. Pass `["mod","cf-extract"]` to also download the overrides ZIP. Pass `["cf-extract"]` to record the full manifest without downloading any JARs.  
+`concurrency` default: `3`. `namespace` default: `"ftb"`.
+
+### Pack membership queries
+
+| action | Key params | Description |
+|--------|-----------|-------------|
+| `list_pack_versions` | namespace?, packId? | List all pack versions recorded in the DB — shows pack name, MC version, modloader, sync date |
+| `list_pack_files` | packVersionDbId? OR (namespace + packId + versionId), fileType? | List every file recorded for a pack version. Filter by `fileType` (mod, resource, config, cf-extract). Shows `status` and `modId` for each file |
+| `find_mod_in_packs` | modDbId? OR cfProject? | Find every pack version that contains a given mod. Look up by ModLens DB id or CurseForge project id |
+
+### Notes
+
+- **FTB packs** (`namespace=ftb`): mod files have direct CDN URLs in the manifest.
+- **CurseForge packs** (`namespace=curseforge`): mod files have `url: ""` — download URL is reconstructed from the embedded `curseforge.file` id.
+- **Shader packs** are listed as `type=mod` by CurseForge but are `.zip` files — they get `status=downloaded_zip` and are not ingested as mods.
+- **`cf-extract`** is the overrides ZIP containing `config/`, `kubejs/`, `defaultconfigs/`, etc. (no mod JARs).
+
+---
+
 Back to [[Tool-Guide]] | [[Home]]
