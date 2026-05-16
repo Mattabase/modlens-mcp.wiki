@@ -366,6 +366,14 @@ To just record the manifest without downloading JARs (fast, metadata-only):
 
 > Sync CurseForge pack 925200 version 8091114 with fileTypes=["cf-extract"]
 
+### Download the overrides bundle (KubeJS scripts, configs, etc.)
+
+CurseForge packs bundle their `config/`, `kubejs/`, `defaultconfigs/`, and other override files into a single `cf-extract` ZIP entry in the manifest. Use `download_overrides` to fetch and extract it:
+
+> Download overrides for CurseForge pack 925200 version 8091114
+
+This downloads the full CF pack ZIP, extracts all entries (including `overrides/`, `manifest.json`, and `modlist.html`) to the local cache, and updates the `pack_file` row to `status=extracted`. Typical packs produce thousands of files. Use `force=true` to re-download a cached ZIP.
+
 ### Query pack membership
 
 > List all pack versions recorded in the DB

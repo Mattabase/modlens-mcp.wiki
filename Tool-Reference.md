@@ -352,9 +352,9 @@ Browse and sync modpacks from the FTB (modpacks.ch) and CurseForge namespaces. N
 | action | Key params | Description |
 |--------|-----------|-------------|
 | `sync_pack_mods` | packId, versionId, namespace?, fileTypes?, skipServer?, skipOptional?, concurrency? | Download + ingest JARs from the manifest. Records **all** manifest files into `pack_files` (including non-downloaded ones with `status=not_synced`). Returns `packVersionDbId` |
+| `download_overrides` | packId, versionId, namespace?, force? | Download the full CF pack ZIP (overrides bundle) and extract it to the local cache — gives you `config/`, `kubejs/`, `defaultconfigs/`, etc. Updates the `cf-extract` `pack_file` row to `status=extracted`. |
 
-`fileTypes` default: `["mod","resource"]`. Pass `["mod","cf-extract"]` to also download the overrides ZIP. Pass `["cf-extract"]` to record the full manifest without downloading any JARs.  
-`concurrency` default: `3`. `namespace` default: `"ftb"`.
+`fileTypes` default: `["mod","resource"]`. `concurrency` default: `3`. `namespace` default: `"ftb"`.
 
 ### Pack membership queries
 
@@ -369,7 +369,7 @@ Browse and sync modpacks from the FTB (modpacks.ch) and CurseForge namespaces. N
 - **FTB packs** (`namespace=ftb`): mod files have direct CDN URLs in the manifest.
 - **CurseForge packs** (`namespace=curseforge`): mod files have `url: ""` — download URL is reconstructed from the embedded `curseforge.file` id.
 - **Shader packs** are listed as `type=mod` by CurseForge but are `.zip` files — they get `status=downloaded_zip` and are not ingested as mods.
-- **`cf-extract`** is the overrides ZIP containing `config/`, `kubejs/`, `defaultconfigs/`, etc. (no mod JARs).
+- **`cf-extract`** is the full CF pack ZIP containing `overrides/` (`config/`, `kubejs/`, `defaultconfigs/`, etc.) plus `manifest.json` and `modlist.html`. No mod JARs. Use `download_overrides` to fetch and extract it.
 
 ---
 
