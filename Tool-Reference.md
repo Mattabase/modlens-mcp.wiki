@@ -79,7 +79,7 @@ All 18 MCP tools and their actions. Every tool takes a required `action` paramet
 
 ## 6. `mc_source` — Vanilla MC Source & Validation
 
-Fully replaces mcsrc-mcp. JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cache/`.
+JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cache/`.
 
 | action | Key params | Description |
 |--------|-----------|-------------|
