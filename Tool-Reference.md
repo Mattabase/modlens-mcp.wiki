@@ -107,6 +107,8 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | `search_events` | version, query?, modloader? | Find Event subclasses in decompiled source |
 | `validate_aw` | content, mcVersion | Validate Access Widener against MC JAR |
 | `analyze_mixin` | source, mcVersion | Parse + validate a Mixin class |
+| `index_semantic` | version, batchSize? | Embed indexed source files into pgvector (batched, resumable — requires Ollama) |
+| `search_semantic` | version, query, limit? | Semantic class search using Ollama + pgvector (requires Ollama) |
 
 ---
 
@@ -130,8 +132,10 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | `seed` | — | Populate built-in defaults |
 | `get` | query | Look up by class name or keyword |
 | `search` | query, category, namespace | Full-text search |
+| `semantic_search` | query, limit | Meaning-based search using Ollama + pgvector (requires Ollama) |
 | `list` | category, namespace, tag, limit | List all entries |
 | `delete` | id | Remove by DB id |
+| `backfill_embeddings` | — | Generate/refresh vector embeddings for all doc entries (requires Ollama) |
 
 ---
 
@@ -144,8 +148,10 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | `get` | id | Get primer by DB id |
 | `by_version` | fromVersion, toVersion, modloader | All guides covering a version span |
 | `search` | query, modloader, fromVersion, toVersion, limit | Full-text search |
+| `semantic_search` | query, limit | Meaning-based search using Ollama + pgvector (requires Ollama) |
 | `list` | modloader, limit | List all primers |
 | `delete` | id | Remove by DB id |
+| `backfill_embeddings` | — | Generate/refresh vector embeddings for all primer entries (requires Ollama) |
 
 ---
 

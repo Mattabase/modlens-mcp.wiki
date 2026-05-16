@@ -17,7 +17,8 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 | **Vanilla data** | Browse tags, recipes, loot tables, biomes, blockstates, lang, enchantments, advancements, and more |
 | **Mappings** | Translate between official/intermediary/Yarn/Mojmap, Parchment parameter names |
 | **Minecraft registry** | Block states, commands, sounds, item components |
-| **Primers & Docs** | Version migration guides, documentation database |
+| **Primers & Docs** | Version migration guides, documentation database with optional semantic search |
+| **Semantic search** | Meaning-based search over docs, primers, and MC source via Ollama + pgvector (optional) |
 | **Modpack tools** | Asset conflict detection, vanilla override tracking, sidedness analysis, pack changelog, complexity scoring |
 | **KubeJS** | Index and search KubeJS script directories — see what recipes, loot tables, and events a pack overrides |
 | **Reports** | Markdown reports: pack compatibility audit, mixin matrix, dependency graph, mod complexity, tag conflicts |
@@ -41,10 +42,9 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 git clone https://github.com/Mattabase/modlens-mcp
 cd modlens-mcp
 npm install
-docker compose up -d
-echo DATABASE_URL=postgresql://modlens:modlens@localhost:5433/modlens > .env
-npx prisma db push
-npm run build
+npm run setup
 ```
 
-Then add the server to your MCP client — see [[MCP-Configuration]].
+The setup wizard handles everything: starts Docker containers, applies the schema, optionally configures Ollama for semantic search, seeds docs/primers, and writes your MCP client config.
+
+See [[Setup]] for details and manual steps.

@@ -2,7 +2,16 @@
 
 modlens uses **stdio transport** — it works with any MCP-compatible client as long as Docker is running and `DATABASE_URL` is reachable.
 
+> **Tip:** `npm run setup` can write this config automatically. Run it and choose your client at the end, or re-run it and select only the **MCP client config** task.
+
 Replace `/path/to/modlens-mcp` with the actual absolute path where you cloned the repo. On Windows use forward slashes, e.g. `C:/Users/you/modlens-mcp`.
+
+**Semantic search env vars** (optional — omit if not using Ollama):
+```json
+"OLLAMA_URL": "http://localhost:11434",
+"OLLAMA_EMBED_MODEL": "nomic-embed-text"
+```
+Add these to any `env` block below. If omitted, all tools still work; semantic search actions silently fall back to keyword search.
 
 ---
 
@@ -147,19 +156,23 @@ Add to your Cursor MCP settings (`.cursor/mcp.json` or global Cursor settings):
 
 ---
 
-## Adding optional API keys
+## Adding optional env vars
 
-If you have a CurseForge API key or Modrinth token, add them to the `env` block:
+Add any of these to the `env` block in your client config:
 
 ```json
 "env": {
   "DATABASE_URL": "postgresql://modlens:modlens@localhost:5433/modlens",
+
+  "OLLAMA_URL": "http://localhost:11434",
+  "OLLAMA_EMBED_MODEL": "nomic-embed-text",
+
   "CURSEFORGE_API_KEY": "your-curseforge-key",
   "MODRINTH_TOKEN": "your-modrinth-token"
 }
 ```
 
-Or put them in your `.env` file in the repo root — the server loads `.env` automatically on startup.
+Alternatively, put them in a `.env` file in the repo root — the server loads it automatically on startup.
 
 ---
 
