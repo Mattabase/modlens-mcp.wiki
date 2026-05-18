@@ -332,7 +332,7 @@ docker compose logs postgres
 npm run update
 ```
 
-This runs `git pull`, reinstalls dependencies, rebuilds, and applies any new DB migrations and embedding column changes in one command. After it finishes, **restart your MCP client** (reload VS Code window, restart Claude Desktop, etc.) to pick up the new server build.
+This runs `git pull`, reinstalls dependencies, rebuilds, and then automatically detects your backend from `DATABASE_URL` in `.env` — running the correct schema migration and vector extension commands for Postgres, PGlite, or SQLite. After it finishes, **restart your MCP client** to pick up the new server build.
 
 ---
 

@@ -184,7 +184,7 @@ When a new version is released, update with one command:
 npm run update
 ```
 
-This runs `git pull && npm install && npm run build && npm run db:setup && npm run db:vector`. After it finishes, restart your MCP client to load the new server.
+This runs `git pull && npm install && npm run build` then auto-detects your backend from `.env` and runs the right schema migration and vector extension commands — Postgres, PGlite, or SQLite are all handled automatically. After it finishes, restart your MCP client to load the new server.
 
 ---
 
