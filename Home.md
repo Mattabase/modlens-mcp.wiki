@@ -32,7 +32,8 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 | [[Setup]] | Install prerequisites, start PostgreSQL, build, first run |
 | [[MCP-Configuration]] | Connect to VS Code Copilot, Claude Desktop, Claude CLI, Cursor |
 | [[Tool-Guide]] | Common workflows with example prompts |
-| [[Tool-Reference]] | All 18 tools and their actions |
+| [[Tool-Reference]] | All 21 tools and their actions |
+| [[Architecture]] | How it works under the hood — embedding queue, decompile pipeline, DB backends |
 
 ---
 
