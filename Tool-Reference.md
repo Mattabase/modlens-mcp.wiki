@@ -102,6 +102,7 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | `find_refs` | version, target | Classes referencing a class/method/field |
 | `inheritance` | version, className | Superclass, interfaces, subclasses, implementors |
 | `diff` | versionA, versionB | Added/removed classes between MC versions |
+| `diff_detailed` | versionA, versionB • Optional: packages[], limit (maxClasses), force, semantic | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `semantic=true` adds cosine similarity score (requires Ollama + `index_semantic`). Results cached in DB. |
 | `decompile` | version, force | Bulk decompile MC JAR (background) |
 | `decompile_status` | version | Poll bulk decompile job |
 | `search_code` | version, query, searchType, isRegex, limit | Regex/text search across MC source |
