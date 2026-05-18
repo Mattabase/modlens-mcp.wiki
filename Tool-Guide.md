@@ -91,6 +91,27 @@ This returns methods with ready-to-paste `@Inject` target strings and fields wit
 
 ---
 
+### Semantic search over decompiled mod source
+
+After decompiling a mod, you can build a vector index and search by meaning rather than keywords (requires Ollama):
+
+> Index semantic embeddings for mod 825  *(NeoForge)*
+
+> Index semantic embeddings for mod 826  *(Fabric API)*
+
+Once indexed:
+
+> Semantically search mod 825 for "block break event handling"
+
+> Semantically search mod 826 for "fluid transfer API"
+
+You can also trigger this from the CLI (runs in the terminal, no MCP timeout):
+```bash
+node dist/cli.js backfill-embeddings --type=mod --db-id=825
+```
+
+---
+
 ## Vanilla Minecraft analysis
 
 No ingestion needed — MC JARs are downloaded directly from Mojang on first use.
@@ -130,6 +151,18 @@ Then search:
 > Search MC 26.1.2 source for all Event subclasses
 
 > Search MC 26.1.2 source for methods named "tick" that take no parameters
+
+### Find events across loaders
+
+`search_events` routes automatically based on `modloader`:
+
+> Find all block events in MC 26.1.2 for modloader=minecraft
+
+> Find all block events in MC 26.1.2 for modloader=neoforge
+
+> Find all block events in MC 26.1.2 for modloader=fabric-api
+
+NeoForge and Fabric API must be ingested first via `mc_versions ingest_neoforge` / `ingest_fabric`.
 
 ### Diff vanilla versions
 

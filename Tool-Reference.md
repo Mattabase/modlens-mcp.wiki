@@ -1,6 +1,6 @@
 # Tool Reference
 
-All 18 MCP tools and their actions. Every tool takes a required `action` parameter plus action-specific optional params.
+All 21 MCP tools and their actions. Every tool takes a required `action` parameter plus action-specific optional params.
 
 ---
 
@@ -24,6 +24,9 @@ All 18 MCP tools and their actions. Every tool takes a required `action` paramet
 | `search_source` | query, dbId, isRegex, limit | Text/regex search across decompiled source |
 | `reindex` | dbId? | Re-index class names |
 | `batch_ingest` | directory, skipSource, indexClasses | Ingest all JARs in a directory |
+| `batch_decompile` | — | Decompile all not-yet-decompiled mods with concurrency control |
+| `index_semantic` | dbId, batchSize? | Embed decompiled source into pgvector (batched, resumable — requires Ollama) |
+| `search_semantic` | dbId, query, limit? | Semantic source search using Ollama + pgvector (requires Ollama) |
 
 ---
 
@@ -104,7 +107,7 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | `search_code` | version, query, searchType, isRegex, limit | Regex/text search across MC source |
 | `index` | version, force | Index decompiled MC into PostgreSQL FTS |
 | `search_indexed` | version, query, limit | Fast FTS search |
-| `search_events` | version, query?, modloader? | Find Event subclasses in decompiled source |
+| `search_events` | version, query?, modloader? | Find Event subclasses. `modloader=minecraft` searches vanilla; `modloader=neoforge\|fabric\|fabric-api` searches that loader's ingested source |
 | `validate_aw` | content, mcVersion | Validate Access Widener against MC JAR |
 | `analyze_mixin` | source, mcVersion | Parse + validate a Mixin class |
 | `index_semantic` | version, batchSize? | Embed indexed source files into pgvector (batched, resumable — requires Ollama) |

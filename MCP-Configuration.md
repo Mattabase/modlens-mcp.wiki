@@ -176,6 +176,18 @@ Alternatively, put them in a `.env` file in the repo root — the server loads i
 
 ---
 
+## Updating
+
+When a new version is released, update with one command:
+
+```bash
+npm run update
+```
+
+This runs `git pull && npm install && npm run build && npm run db:setup && npm run db:vector`. After it finishes, restart your MCP client to load the new server.
+
+---
+
 ## Troubleshooting
 
 **Server won't start / connection refused**

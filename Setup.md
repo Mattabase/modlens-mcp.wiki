@@ -298,6 +298,9 @@ npm run db:vector
 |-------|-----------|-------|
 | `nomic-embed-text` | 768 | Fast, good quality — recommended |
 | `mxbai-embed-large` | 1024 | Higher quality, slower |
+| custom | varies | Enter any model name shown in `ollama list`; set `OLLAMA_EMBED_DIM` to match |
+
+> The wizard writes `OLLAMA_EMBED_DIM` to `.env` automatically. All embedding columns are sized to match — running `npm run db:vector` is safe to re-run if you switch models.
 
 **GPU acceleration (NVIDIA):** Uncomment the `deploy.resources` block in `docker-compose.yml` under the `ollama` service.
 
@@ -326,11 +329,10 @@ docker compose logs postgres
 ## Updating
 
 ```bash
-git pull
-npm install
-npx prisma db push   # (or npm run db:push:sqlite for SQLite)
-npm run build
+npm run update
 ```
+
+This runs `git pull`, reinstalls dependencies, rebuilds, and applies any new DB migrations and embedding column changes in one command. After it finishes, **restart your MCP client** (reload VS Code window, restart Claude Desktop, etc.) to pick up the new server build.
 
 ---
 
