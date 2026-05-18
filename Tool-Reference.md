@@ -1,6 +1,6 @@
 # Tool Reference
 
-All 21 MCP tools and their actions. Every tool takes a required `action` parameter plus action-specific optional params.
+All 24 MCP tools and their actions. Every tool takes a required `action` parameter plus action-specific optional params.
 
 ---
 
@@ -380,6 +380,52 @@ Browse and sync modpacks from the [modpacks.ch](https://www.modpacks.ch) public 
 - **CurseForge packs** (`namespace=curseforge`): mod files have `url: ""` — download URL is reconstructed from the embedded `curseforge.file` id.
 - **Shader packs** are listed as `type=mod` by CurseForge but are `.zip` files — they get `status=downloaded_zip` and are not ingested as mods.
 - **`cf-extract`** is the full CF pack ZIP containing `overrides/` (`config/`, `kubejs/`, `defaultconfigs/`, etc.) plus `manifest.json` and `modlist.html`. No mod JARs. Use `download_overrides` to fetch and extract it.
+
+---
+
+## 22. `analyze_crash_log` — Crash Log Triage
+
+Paste a NeoForge/Forge/Fabric crash log. Cross-references stack frames against the `ModClass` index and returns suspect mods ranked by frame count. Includes a coverage warning if the class index is sparse.
+
+CLI equivalent: `crash-log <logPath>` — reads the file from disk automatically.
+
+| param | Description |
+|-------|-------------|
+| `logText` | Full text of the crash report or log snippet |
+
+---
+
+## 23. `find_missing_deps` — Missing Dependency Detection
+
+Reads all ingested mods' declared dependencies and checks each dep ID against the ingested modId set. Skips known loader-provided deps (minecraft, neoforge, forge, fabric-api, java, etc.).
+
+CLI equivalent: `missing-deps [--mc-version=] [--loader=]`
+
+| param | Description |
+|-------|-------------|
+| `mcVersion` | Filter to a specific MC version |
+| `loader` | Filter to a specific loader |
+
+---
+
+## 24. `check_mod_compat` — Pre-flight JAR Compatibility Check
+
+Runs a candidate JAR through 5 checks **without requiring it to be ingested first**:
+1. Mixin target conflicts with existing mods
+2. AT/AW entry overlaps
+3. Asset path conflicts
+4. Missing declared dependencies
+5. Sidedness detection (client_only, common, server_only)
+
+Accepts Windows paths (`C:\mods\foo.jar`) and WSL paths (`/mnt/c/mods/foo.jar`).
+
+CLI equivalent: `compat-check <jarPath> [--mc-version=] [--loader=]`
+
+| param | Description |
+|-------|-------------|
+| `jarPath` | Absolute path to the candidate mod JAR |
+| `mcVersion` | Filter comparison pool to this MC version |
+| `loader` | Filter comparison pool to this loader |
 
 ---
 

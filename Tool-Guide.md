@@ -495,6 +495,47 @@ Re-downloads even if the file is already cached (useful after a corrupt download
 
 ---
 
+## Crash log analysis
+
+> Analyze this crash report and tell me which mods are most likely responsible
+
+> Which mods are in the stack trace of this crash?
+
+The tool cross-references every class in the stack trace against the `ModClass` index and returns a ranked list of suspect mods. Ingest your mod JARs first for best coverage.
+
+CLI equivalent:
+```bash
+node dist/cli.js crash-log /path/to/crash-report.txt
+```
+
+---
+
+## Missing dependency detection
+
+> Are there any mods in the pack that have unsatisfied dependencies?
+
+> Find mods with missing deps for NeoForge 26.1.2
+
+CLI equivalent:
+```bash
+node dist/cli.js missing-deps --mc-version=26.1.2 --loader=neoforge
+```
+
+---
+
+## Pre-flight compatibility check (single JAR)
+
+> Is this JAR safe to add to the pack? Check `C:/mods/candidate-1.0.0.jar`
+
+Runs 5 checks without ingesting the JAR: mixin conflicts, AT/AW overlaps, asset conflicts, missing declared deps, and sidedness classification.
+
+CLI equivalent:
+```bash
+node dist/cli.js compat-check C:/mods/candidate-1.0.0.jar --mc-version=26.1.2 --loader=neoforge
+```
+
+---
+
 ## Reports
 
 > Generate a mixin conflict report for MC 26.1.2
