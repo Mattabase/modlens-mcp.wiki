@@ -41,7 +41,8 @@ All 21 MCP tools and their actions. Every tool takes a required `action` paramet
 | `cross_refs` | target, mcVersion?, loader?, limit | Which mods in the DB reference a given class/method/field — cross-mod coupling analysis |
 | `inheritance` | dbId, className | Superclass, interfaces, subclasses, implementors |
 | `diff` | dbIdA, dbIdB | Added/removed classes between two mod versions |
-| `diff_detailed` | dbIdA, dbIdB • Optional: packages[], limit (maxClasses), semantic | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `semantic=true` adds cosine similarity score (requires Ollama + `index_semantic`). |
+| `diff_detailed` | dbIdA, dbIdB • Optional: packages[], limit (maxClasses), semantic, cache, force | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `cache=true` reads from / writes to DB. `force=true` recomputes and overwrites cache. `semantic=true` adds cosine similarity (requires Ollama + `index_semantic`). Set env `AUTO_CACHE_MOD_DIFFS=1` to cache all calls automatically. |
+| `cache_diff` | dbIdA, dbIdB • Optional: packages[], limit, semantic, force | Same as `diff_detailed` but always reads/writes DB cache (`force` defaults true — always recomputes). Use to pre-warm the cache. |
 | `find_implementors` | target, modId?, limit, transitive? | Find mod classes extending/implementing a target. Set `transitive=true` to walk the full BFS inheritance chain |
 | `scan_registrations` | dbId | Scan for registration patterns — DeferredRegister, `@SubscribeEvent`, commands, keybindings, network payloads, config builders |
 | `annotated_by` | annotation, modId?, limit | Find all classes annotated with a given annotation across the DB. Works without decompilation |
