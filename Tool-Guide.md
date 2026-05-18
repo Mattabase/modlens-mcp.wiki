@@ -12,6 +12,10 @@ Before using any mod-specific features, you need to ingest the JAR:
 
 > Ingest the mod at `C:/mods/mymod-1.0.0.jar`
 
+WSL paths are also accepted on Windows:
+
+> Ingest the mod at `/mnt/c/mods/mymod-1.0.0.jar`
+
 Or with the CLI:
 ```bash
 node dist/cli.js ingest C:/mods/mymod-1.0.0.jar
@@ -88,6 +92,22 @@ This returns methods with ready-to-paste `@Inject` target strings and fields wit
 ### Diff two mod versions
 
 > Diff mod DB id 3 against mod DB id 7 (two versions of the same mod)
+
+---
+
+### Fast keyword search over mod source (BM25 / no Ollama required)
+
+After decompiling, you can build a BM25 full-text index and search by keyword instantly — no Ollama needed. Works for all loaders (NeoForge, Fabric, Forge, Quilt):
+
+> Index mod 5 for fast FTS search
+
+> Search mod 5 source for "getDrops"
+
+> Search mod 825 (NeoForge) source for "DeferredRegister"
+
+> Search mod 826 (Fabric API) source for "FluidStorage"
+
+Running `index_semantic` (Ollama) automatically indexes FTS as well, so you don’t need to run `index_fts` separately if you’re already doing the semantic pass.
 
 ---
 

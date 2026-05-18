@@ -8,7 +8,7 @@ All 21 MCP tools and their actions. Every tool takes a required `action` paramet
 
 | action | Key params | Description |
 |--------|-----------|-------------|
-| `ingest` | jarPath, skipSource | Add a JAR to the database |
+| `ingest` | jarPath, skipSource | Add a JAR to the database. Accepts Windows paths (`C:\mods\foo.jar`) and WSL paths (`/mnt/c/mods/foo.jar`) |
 | `list` | loader, mcVersion, hasMixins, decompiled, limit | List mods |
 | `get` | modId | Full metadata for a mod |
 | `search` | query, loader, mcVersion, limit | Search by name/description |
@@ -25,9 +25,11 @@ All 21 MCP tools and their actions. Every tool takes a required `action` paramet
 | `reindex` | dbId? | Re-index class names |
 | `batch_ingest` | directory, skipSource, indexClasses | Ingest all JARs in a directory |
 | `batch_decompile` | — | Decompile all not-yet-decompiled mods with concurrency control |
-| `index_semantic` | dbId, batchSize? | Embed decompiled source into pgvector (batched, resumable — requires Ollama) |
+| `index_fts` | dbId | Index decompiled mod source for BM25/FTS search. Works for all loaders (NeoForge, Fabric, Forge, Quilt). **No Ollama required.** Also run automatically as the first step of `index_semantic`. |
+| `search_indexed` | dbId, query, limit? | Fast BM25-ranked FTS search over indexed mod source (PostgreSQL `ts_rank` or SQLite FTS5 `ORDER BY rank`) |
+| `index_semantic` | dbId, batchSize? | Embed decompiled source into pgvector (batched, resumable — requires Ollama). Also populates FTS index as a side-effect. |
 | `search_semantic` | dbId, query, limit? | Semantic source search using Ollama + pgvector (requires Ollama) |
-| `get_paths` | dbId | Return `jarPath`, `decompPath` (null if not yet decompiled), and `cacheRoot` so the agent can search files natively with grep/rg/find |
+| `get_paths` | dbId | Return `jarPath`, `decompPath` (null if not yet decompiled), and `cacheRoot` so the agent can grep/search files natively |
 
 ---
 
