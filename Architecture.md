@@ -230,8 +230,9 @@ The `docs seed` and `primers seed` commands populate the database with content f
 | [Yarn mappings](https://github.com/FabricMC/yarn) | Fabric mapping namespace reference |
 | [NeoForge docs](https://docs.neoforged.net) | Events, capabilities, registries, networking, AT, Mixin, tags, config, data maps |
 | [NeoForge CHANGELOG](https://github.com/neoforged/NeoForge) | Migration primers for 1.20.1 → 26.1.2 |
-| [MinecraftForge CHANGELOG](https://github.com/MinecraftForge) | Migration primers for 1.18.2 → 1.20.1 |
+| [MinecraftForge CHANGELOG](https://github.com/MinecraftForge) | Pre-fork migration primers for 1.18.2 → 1.20.1 |
 | [ApexModder](https://github.com/ApexModder) | NeoForge update primers |
+| [Curios API wiki](https://github.com/TheIllusiveC4/Curios/wiki) | Curios custom equipment slot API reference (TheIllusiveC4) |
 | [ParchmentMC](https://parchmentmc.org) | Parchment parameter name mappings reference |
 
 ---
