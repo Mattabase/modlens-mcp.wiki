@@ -373,7 +373,7 @@ This produces a per-file breakdown of what each script touches — recipe overri
 
 ## Modpack sync & membership tracking
 
-ModLens can pull entire modpacks from FTB or CurseForge via the modpacks.ch public API (no API key needed) and track exactly which mods, configs, and files belong to each pack version.
+ModLens can pull entire modpacks from FTB or CurseForge via the [modpacks.ch](https://www.modpacks.ch) public API — a free service by [CreeperHost](https://www.creeperhost.net) (no API key needed). It tracks exactly which mods, configs, and files belong to each pack version.
 
 ### Find and inspect a pack
 

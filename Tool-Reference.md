@@ -331,7 +331,7 @@ Uses a `report` parameter (not `action`). All reports accept an optional `savePa
 
 ## 21. `modpacks_ch` — Modpack Search, Sync & Tracking
 
-Browse and sync modpacks from the FTB (modpacks.ch) and CurseForge namespaces. No API key required. Every `sync_pack_mods` call records the full manifest into two DB tables (`pack_versions`, `pack_files`) so you can query which mods belong to which pack version.
+Browse and sync modpacks from the [modpacks.ch](https://www.modpacks.ch) public API — a service by [CreeperHost](https://www.creeperhost.net). Thanks to CreeperHost for providing this free API. Covers both the FTB and CurseForge namespaces. No API key required.
 
 ### Search & browse
 

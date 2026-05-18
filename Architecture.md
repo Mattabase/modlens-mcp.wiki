@@ -206,6 +206,10 @@ Modrinth and CurseForge lookups are implemented as platform adapters (`src/platf
 
 Adapters are tried in parallel after ingestion. Results are merged into the mod's metadata JSON column.
 
+### modpacks.ch (CreeperHost)
+
+The `modpacks_ch` tool uses the [modpacks.ch](https://www.modpacks.ch) public API — a free service provided by [CreeperHost](https://www.creeperhost.net). This API covers both the FTB and CurseForge pack namespaces and requires no authentication. A custom `User-Agent` header is set per the modpacks.ch team's request for usage tracking.
+
 ---
 
 ## Environment variable reference
