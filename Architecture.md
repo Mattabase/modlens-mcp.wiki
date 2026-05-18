@@ -212,10 +212,11 @@ The `modpacks_ch` tool uses the [modpacks.ch](https://www.modpacks.ch) public AP
 
 ### misode
 
-[misode](https://github.com/misode) is an independent developer (not affiliated with FabricMC) who maintains two projects that modlens relies on:
+[misode](https://github.com/misode) is an independent developer who maintains **[mcmeta](https://github.com/misode/mcmeta)** — a version-controlled repository of Minecraft data files. The `mc_data`, `mc_files`, and `mc_registry` tools fetch all their data from this repo via GitHub raw content URLs.
 
-- **[mcmeta](https://github.com/misode/mcmeta)** — a version-controlled repository of Minecraft data files. The `mc_data`, `mc_files`, and `mc_registry` tools fetch all their data from this repo via GitHub raw content URLs.
-- **[mcsrc.dev](https://mcsrc.dev)** — a Minecraft source browser whose class analysis, `@Inject`/`@Shadow` target generation, and source search features inspired the `mc_source` tool. The `mcsrc-indexer.jar` bytecode indexer follows similar design principles.
+### mcsrc.dev (FabricMC)
+
+[mcsrc.dev](https://mcsrc.dev) is a Minecraft source browser built by the [FabricMC team](https://github.com/FabricMC). Its class analysis, `@Inject`/`@Shadow` target generation, and source search features directly inspired the `mc_source` tool.
 
 ---
 
