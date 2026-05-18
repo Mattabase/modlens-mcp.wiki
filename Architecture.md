@@ -210,6 +210,29 @@ Adapters are tried in parallel after ingestion. Results are merged into the mod'
 
 The `modpacks_ch` tool uses the [modpacks.ch](https://www.modpacks.ch) public API — a free service provided by [CreeperHost](https://www.creeperhost.net). This API covers both the FTB and CurseForge pack namespaces and requires no authentication. A custom `User-Agent` header is set per the modpacks.ch team's request for usage tracking.
 
+### misode
+
+[misode](https://github.com/misode) is an independent developer (not affiliated with FabricMC) who maintains two projects that modlens relies on:
+
+- **[mcmeta](https://github.com/misode/mcmeta)** — a version-controlled repository of Minecraft data files. The `mc_data`, `mc_files`, and `mc_registry` tools fetch all their data from this repo via GitHub raw content URLs.
+- **[mcsrc.dev](https://mcsrc.dev)** — a Minecraft source browser whose class analysis, `@Inject`/`@Shadow` target generation, and source search features inspired the `mc_source` tool. The `mcsrc-indexer.jar` bytecode indexer follows similar design principles.
+
+---
+
+## Default seeded data sources
+
+The `docs seed` and `primers seed` commands populate the database with content from these community projects:
+
+| Source | What's seeded |
+|--------|--------------|
+| [Fabric Wiki](https://fabricmc.net/wiki) | Class docs, Mixin/AW tutorials, API guides (FabricMC team) |
+| [Yarn mappings](https://github.com/FabricMC/yarn) | Fabric mapping namespace reference |
+| [NeoForge docs](https://docs.neoforged.net) | Events, capabilities, registries, networking, AT, Mixin, tags, config, data maps |
+| [NeoForge CHANGELOG](https://github.com/neoforged/NeoForge) | Migration primers for 1.20.1 → 26.1.2 |
+| [MinecraftForge CHANGELOG](https://github.com/MinecraftForge) | Migration primers for 1.18.2 → 1.20.1 |
+| [ApexModder](https://github.com/ApexModder) | NeoForge update primers |
+| [ParchmentMC](https://parchmentmc.org) | Parchment parameter name mappings reference |
+
 ---
 
 ## Environment variable reference
