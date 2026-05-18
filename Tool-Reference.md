@@ -41,6 +41,7 @@ All 21 MCP tools and their actions. Every tool takes a required `action` paramet
 | `cross_refs` | target, mcVersion?, loader?, limit | Which mods in the DB reference a given class/method/field — cross-mod coupling analysis |
 | `inheritance` | dbId, className | Superclass, interfaces, subclasses, implementors |
 | `diff` | dbIdA, dbIdB | Added/removed classes between two mod versions |
+| `diff_detailed` | dbIdA, dbIdB • Optional: packages[], limit (maxClasses), semantic | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `semantic=true` adds cosine similarity score (requires Ollama + `index_semantic`). |
 | `find_implementors` | target, modId?, limit, transitive? | Find mod classes extending/implementing a target. Set `transitive=true` to walk the full BFS inheritance chain |
 | `scan_registrations` | dbId | Scan for registration patterns — DeferredRegister, `@SubscribeEvent`, commands, keybindings, network payloads, config builders |
 | `annotated_by` | annotation, modId?, limit | Find all classes annotated with a given annotation across the DB. Works without decompilation |
