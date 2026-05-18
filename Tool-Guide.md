@@ -485,6 +485,44 @@ Re-downloads even if the file is already cached (useful after a corrupt download
 
 ---
 
+## Native grep / rg / find over decompiled source
+
+If you prefer to search decompiled source with `rg`, `grep`, your editor's search, or any other tool — instead of going through MCP search calls — you can get the exact on-disk paths first.
+
+### Mod source path
+
+> Get the paths for mod DB id 5
+
+Returns:
+- `jarPath` — the original ingested JAR
+- `decompPath` — Vineflower output directory (`null` if not yet decompiled)
+- `cacheRoot` — the root cache directory
+
+```bash
+# All uses of LivingEntity in a decompiled mod
+rg "LivingEntity" ~/.modlens-cache/decompiled/mymod/1.0.0/
+
+# All @SubscribeEvent handlers across a mod
+rg -l "@SubscribeEvent" --glob "*.java" ~/.modlens-cache/decompiled/mymod/1.0.0/
+```
+
+> **Note:** if `decompPath` is `null`, call `mod action=decompile dbId=<id>` first and poll `decompile_status` until done.
+
+### Vanilla MC source path
+
+> Get the paths for MC 26.1.2
+
+Returns `jarPath`, `decompPath` (full decompiled source tree), and `indexPath` (bytecode index JSON):
+
+```bash
+rg "class.*extends.*LivingEntity" ~/.modlens-cache/mc-decompiled/26.1.2/
+find ~/.modlens-cache/mc-decompiled/26.1.2/ -name "*.java" | xargs grep -l "getDrops"
+```
+
+The decompiled source is plain `.java` files organised in the standard package directory layout, so any tool that works on a source tree works here.
+
+---
+
 ## FTS search over decompiled vanilla source
 
 > Fast-search MC 26.1.2 source for "getDrops"

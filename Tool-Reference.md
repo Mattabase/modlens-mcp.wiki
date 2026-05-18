@@ -27,6 +27,7 @@ All 21 MCP tools and their actions. Every tool takes a required `action` paramet
 | `batch_decompile` | — | Decompile all not-yet-decompiled mods with concurrency control |
 | `index_semantic` | dbId, batchSize? | Embed decompiled source into pgvector (batched, resumable — requires Ollama) |
 | `search_semantic` | dbId, query, limit? | Semantic source search using Ollama + pgvector (requires Ollama) |
+| `get_paths` | dbId | Return `jarPath`, `decompPath` (null if not yet decompiled), and `cacheRoot` so the agent can search files natively with grep/rg/find |
 
 ---
 
@@ -41,7 +42,7 @@ All 21 MCP tools and their actions. Every tool takes a required `action` paramet
 | `cross_refs` | target, mcVersion?, loader?, limit | Which mods in the DB reference a given class/method/field — cross-mod coupling analysis |
 | `inheritance` | dbId, className | Superclass, interfaces, subclasses, implementors |
 | `diff` | dbIdA, dbIdB | Added/removed classes between two mod versions |
-| `diff_detailed` | dbIdA, dbIdB • Optional: packages[], limit (maxClasses), semantic, cache, force | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `cache=true` reads from / writes to DB. `force=true` recomputes and overwrites cache. `semantic=true` adds cosine similarity (requires Ollama + `index_semantic`). Set env `AUTO_CACHE_MOD_DIFFS=1` to cache all calls automatically. |
+| `diff_detailed` | dbIdA, dbIdB • Optional: packages[], limit (maxClasses), semantic, cache, force | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `cache=true` reads from / writes to DB. `force=true` recomputes and overwrites cache. `semantic=true` adds cosine similarity (requires `index_semantic` to have been run first — does **not** require Ollama at query time). Set env `AUTO_CACHE_MOD_DIFFS=1` to cache all calls automatically. |
 | `cache_diff` | dbIdA, dbIdB • Optional: packages[], limit, semantic, force | Same as `diff_detailed` but always reads/writes DB cache (`force` defaults true — always recomputes). Use to pre-warm the cache. |
 | `find_implementors` | target, modId?, limit, transitive? | Find mod classes extending/implementing a target. Set `transitive=true` to walk the full BFS inheritance chain |
 | `scan_registrations` | dbId | Scan for registration patterns — DeferredRegister, `@SubscribeEvent`, commands, keybindings, network payloads, config builders |
@@ -104,7 +105,7 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | `find_refs` | version, target | Classes referencing a class/method/field |
 | `inheritance` | version, className | Superclass, interfaces, subclasses, implementors |
 | `diff` | versionA, versionB | Added/removed classes between MC versions |
-| `diff_detailed` | versionA, versionB • Optional: packages[], limit (maxClasses), force, semantic | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `semantic=true` adds cosine similarity score (requires Ollama + `index_semantic`). Results cached in DB. |
+| `diff_detailed` | versionA, versionB • Optional: packages[], limit (maxClasses), force, semantic, cache | AST-level diff — method signature changes, field type changes, breaking-change flags per class. `cache=true` (default) reads from / writes to DB; set `cache=false` to skip. `semantic=true` adds cosine similarity score (requires `index_semantic` to have been run first — does **not** require Ollama at query time). |
 | `decompile` | version, force | Bulk decompile MC JAR (background) |
 | `decompile_status` | version | Poll bulk decompile job |
 | `search_code` | version, query, searchType, isRegex, limit | Regex/text search across MC source |
@@ -115,6 +116,7 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | `analyze_mixin` | source, mcVersion | Parse + validate a Mixin class |
 | `index_semantic` | version, batchSize? | Embed indexed source files into pgvector (batched, resumable — requires Ollama) |
 | `search_semantic` | version, query, limit? | Semantic class search using Ollama + pgvector (requires Ollama) |
+| `get_paths` | version | Return `jarPath`, `decompPath`, `indexPath`, and `cacheRoot` so the agent can search files natively with grep/rg/find |
 
 ---
 
