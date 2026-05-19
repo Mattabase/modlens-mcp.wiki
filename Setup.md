@@ -21,11 +21,17 @@ The setup wizard lets you pick a profile on first run. Each profile uses a diffe
 | Profile | Backend | Docker required? | Semantic search | Best for |
 |---------|---------|-----------------|-----------------|---------|
 | **Full power** | PostgreSQL (Docker) | Yes | Optional (Ollama) | Teams, heavy workloads |
+| **Full power +** | PostgreSQL (Docker) | Yes | Optional | Active development — with logging & dashboard |
 | **Standard** | PostgreSQL (Docker) | Yes | No | Docker users without Ollama |
+| **Standard +** | PostgreSQL (Docker) | Yes | No | Docker without Ollama, with insight |
 | **Existing Postgres** | PostgreSQL (BYO) | No | Optional | Self-hosted Postgres |
 | **Zero-friction** | PGlite (embedded) | No | Optional | Solo use, CI, no Docker |
+| **Zero-friction +** | PGlite (embedded) | No | Optional | Solo use with full insight |
 | **Lightweight** | SQLite (embedded) | No | No | Minimal footprint |
+| **Lightweight +** | SQLite (embedded) | No | No | Small footprint with insight |
 | **Custom** | Any | Depends | Depends | Power users |
+
+The "+" variants include sensible defaults for logging, parallelism, and dashboard. See [[Observability]] for details.
 
 All backends use the same Prisma schema and the same MCP tools — the backend is transparent to Copilot.
 
@@ -61,21 +67,41 @@ The first prompt on a fresh install is the profile selector:
 
 ◆ Choose a setup profile
   ● Full power  — Docker Postgres + optional semantic search    recommended
+  ○ Full power + Observability  — …+ logging, parallelism, dashboard    recommended for active development
   ○ Zero-friction  — PGlite (embedded Postgres, no Docker)     great for solo use or CI
+  ○ Zero-friction + Observability  — …+ logging, dashboard
   ○ Lightweight  — SQLite (fully embedded, no Docker)          smallest footprint
+  ○ Lightweight + Observability  — …+ logging, dashboard
   ○ Standard  — Docker Postgres, no semantic search
+  ○ Standard + Observability  — …+ logging, dashboard
   ○ Existing Postgres server  — connect to a running instance  bring your own database
   ○ Custom  — choose individual steps                          power users
 ```
 
 After selecting:
 - **Full / Standard** → wizard continues with Docker setup
+- **Any "+" variant** → asks "Use defaults or customize?" → then continues with the base profile's setup
 - **Zero-friction** → prompts for a PGlite data directory (default `~/.modlens-data`)
 - **Lightweight** → prompts for a SQLite file path (default `~/.modlens-data/modlens.db`)
 - **Existing Postgres** → prompts for your `postgresql://` URL
 - **Custom** → shows the full section multiselect
 
 The selected profile is saved as `MODLENS_PROFILE` in `.env`.
+
+### Customize your profile
+
+When you pick a "+" profile, the wizard asks:
+
+```
+◆ Use Full power + Observability defaults, or customize which steps run?
+  ● Use defaults
+  ○ Customize
+```
+
+- **Use defaults** → preset values written silently (log=info, parallel=auto, etc.)
+- **Customize** → multiselect shows all profile sections; toggle what you want
+
+If you customize, the profile is stored as e.g. `full+:tweaked` so the settings page reflects this.
 
 ### Full power / Standard profiles (Docker)
 
@@ -163,6 +189,8 @@ Re-runs all steps. Safe for upgrades — all operations are idempotent.
 | Re-seed default docs and primers | Upserts built-in docs/primers (safe, won't delete custom entries) |
 | Re-generate embeddings | Re-embeds all docs/primers |
 | Update MCP client config | Re-writes VS Code / Claude Desktop config |
+| Performance & Observability | Configure logging level, parallelism, batch inserts |
+| Dashboard / Control Panel | Enable/configure the dashboard server |
 
 Common scenarios:
 
@@ -174,6 +202,8 @@ Common scenarios:
 | Point a new MCP client at the server | MCP client config |
 | Upgrade after `git pull` | Full wizard |
 | Re-seed after reset | Seed, Backfill |
+| Enable logging & parallel | Performance & Observability |
+| Set up dashboard | Dashboard / Control Panel |
 
 ### Switch profile
 
@@ -356,8 +386,17 @@ This runs `git pull`, reinstalls dependencies, rebuilds, and then automatically 
 | `CURSEFORGE_API_KEY` | No | Enables `sync_curseforge` action in `platform` tool |
 | `MODRINTH_TOKEN` | No | Higher Modrinth API rate limits |
 | `MODLENS_BACKUP_DIR` | No | Override backup directory (default `~/.modlens-backups`) |
+| `MODLENS_LOG_LEVEL` | No | Logging level: `none` (default), `error`, `info`, `debug`, `trace` |
+| `MODLENS_PARALLEL` | No | Parallelism mode: `off` (default), `reads`, `auto`, or a number |
+| `MODLENS_BATCH_INSERT` | No | Set to `1` for fast bulk indexing via `createMany` |
+| `MODLENS_INSTANCE_ID` | No | Override auto-detected instance ID for multi-process setups |
+| `MODLENS_DASHBOARD` | No | Dashboard mode: `skip` (default) or `manual` |
+| `MODLENS_DASHBOARD_PORT` | No | Dashboard port (default `3777`) |
+| `MODLENS_LOG_RETENTION_DAYS` | No | Log retention in days (default `30`) |
 | `JAVA_HOME` | No | Override JDK path (auto-detected otherwise) |
 | `DEBUG` | No | Set to any value to enable Prisma query logging |
+
+> See [[Observability]] for full details on logging, parallelism, and dashboard configuration.
 
 ---
 

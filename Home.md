@@ -22,6 +22,7 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 | **Modpack tools** | Asset conflict detection, vanilla override tracking, sidedness analysis, pack changelog, complexity scoring |
 | **KubeJS** | Index and search KubeJS script directories — see what recipes, loot tables, and events a pack overrides |
 | **Reports** | Markdown reports: pack compatibility audit, mixin matrix, dependency graph, mod complexity, tag conflicts |
+| **Observability** | Operation logging, parallel I/O, built-in dashboard |
 
 ---
 
@@ -32,8 +33,9 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 | [[Setup]] | Install prerequisites, start PostgreSQL, build, first run |
 | [[MCP-Configuration]] | Connect to VS Code Copilot, Claude Desktop, Claude CLI, Cursor |
 | [[Tool-Guide]] | Common workflows with example prompts |
-| [[Tool-Reference]] | All 21 tools and their actions |
+| [[Tool-Reference]] | All 24 tools and their actions |
 | [[Architecture]] | How it works under the hood — embedding queue, decompile pipeline, DB backends |
+| [[Observability]] | Logging, parallelism, dashboard configuration |
 
 ---
 

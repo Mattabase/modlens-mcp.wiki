@@ -176,6 +176,25 @@ Alternatively, put them in a `.env` file in the repo root — the server loads i
 
 ---
 
+## Performance & Observability (optional)
+
+These env vars enable logging, parallelism, and dashboard features. All are **off by default** — omit them for zero-overhead operation.
+
+| Variable | Purpose | Default |
+|----------|---------|---------|
+| `MODLENS_LOG_LEVEL` | Operation logging level (`none`, `error`, `info`, `debug`, `trace`) | `none` (disabled) |
+| `MODLENS_PARALLEL` | Parallel I/O mode (`off`, `reads`, `auto`, or a number) | `off` (sequential) |
+| `MODLENS_BATCH_INSERT` | Use `createMany` for bulk indexing | unset (off) |
+| `MODLENS_INSTANCE_ID` | MCP instance identifier | auto-detect |
+| `MODLENS_DASHBOARD` | Dashboard launch mode (`skip`, `manual`) | `skip` |
+| `MODLENS_DASHBOARD_PORT` | Dashboard HTTP port | `3777` |
+| `MODLENS_LOG_RETENTION_DAYS` | Days before log pruning | `30` |
+| `MODLENS_BACKUP_DIR` | Backup directory path | `~/.modlens-backups` |
+
+> See [[Observability]] for detailed configuration.
+
+---
+
 ## Updating
 
 When a new version is released, update with one command:

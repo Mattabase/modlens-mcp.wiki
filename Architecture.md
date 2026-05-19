@@ -14,10 +14,14 @@ AI client (VS Code / Claude)
         ▼
   dist/server.js  ←→  PostgreSQL / PGlite / SQLite (via Prisma)
         │
+        ├── logger.ts         Operation logging → activity.db (better-sqlite3)
+        ├── parallel.ts       Concurrency-controlled pMap
         ├── java-tools.ts     Vineflower, javap, mcsrc-indexer.jar
         ├── embed-queue.ts    Background semantic embedding worker
         ├── embeddings.ts     Ollama /api/embeddings client
         └── tools/            One file per tool group
+
+  dist/dashboard/server.js  ←→  activity.db  (standalone HTTP dashboard)
 ```
 
 ---
@@ -196,7 +200,64 @@ server.tool("tool_name", { action: z.enum([...]), ...params }, async (args) => {
 
 `out()` serializes the result to MCP's `{ content: [{ type: "text", text: JSON.stringify(...) }] }` format.
 
-This single-tool-per-group design keeps the MCP tool count low (21 tools vs potentially 100+), reducing the per-turn token overhead from tool schema serialization.
+This single-tool-per-group design keeps the MCP tool count low (24 tools vs potentially 100+), reducing the per-turn token overhead from tool schema serialization.
+
+---
+
+## Operation logging (`src/logger.ts`)
+
+Logger writes operation lifecycle events to `~/.modlens/activity.db` — a standalone SQLite database (via `better-sqlite3`), completely separate from the main Prisma-managed data DB.
+
+### Design
+
+- **No-op by default**: When `MODLENS_LOG_LEVEL=none` (the default), all exports are inlined no-ops — zero runtime overhead.
+- **Buffered writes**: Events are batched and flushed every 500ms or when `endOp()` is called, minimizing I/O.
+- **Instance isolation**: Each MCP process writes with a unique `instance_id` (auto-derived from parent PID, overridable via `MODLENS_INSTANCE_ID`).
+- **`traceWrap`**: At `trace` level, `traceWrap()` decorates MCP tool handlers to log input/output without modifying tool logic.
+
+### Schema (activity.db)
+
+| Table | Purpose |
+|-------|---------|
+| `operations` | Operation start/end with status, duration, progress |
+| `events` | Per-event log entries with level, operation FK, timestamp |
+| `instances` | MCP process metadata (start time, parent PID) |
+
+---
+
+## Parallelism (`src/parallel.ts`)
+
+Provides concurrency-controlled `pMap()` for I/O-heavy operations.
+
+### Design
+
+- **`resolveParallelism()`**: Reads `MODLENS_PARALLEL` and the detected DB backend to produce a limits object with per-category concurrency: `diskReads`, `dbWrites`, `embeds`, `jarIngests`, `jvmProcesses`.
+- **Backend-aware**: Postgres gets full parallelism, PGlite moderate, SQLite reads-only.
+- **Phase A / Phase B pattern**: Tools read files in parallel (Phase A), then write to the DB in parallel or batched (Phase B). This maximizes throughput without lock contention.
+- **Batch inserts**: When `MODLENS_BATCH_INSERT=1`, Phase B uses `createMany` instead of per-row upserts.
+
+---
+
+## Dashboard (`src/dashboard/`)
+
+A standalone HTTP dashboard for viewing operations, logs, DB stats, and settings. Runs as a separate process from the MCP server.
+
+### Architecture
+
+| File | Role |
+|------|------|
+| `server.ts` | `node:http` server with routing, SSE, static file serving |
+| `data.ts` | Reads from `activity.db` (via `better-sqlite3`) + main Prisma DB |
+| `db.ts` | Low-level SQLite queries for the dashboard |
+| `views/*.ts` | Server-rendered HTML templates (one per page) |
+| `fragments/*.ts` | HTMX partial fragments for live updates |
+| `public/` | Vendored htmx 2.0.4 + htmx-ext-sse 2.2.2 |
+
+### Communication
+
+- Dashboard reads `activity.db` in **readonly** mode — no writes to the logger's database.
+- SSE endpoint (`/sse/logs`) polls `activity.db` every 200ms for new events.
+- The only write operation is log pruning (`POST /api/prune-logs`), which opens a separate read-write connection.
 
 ---
 
