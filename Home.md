@@ -36,6 +36,7 @@ Store mod metadata, class indexes, mixin targets, AT/AW entries, and decompiled 
 | [[Tool-Reference]] | All 24 tools and their actions |
 | [[Architecture]] | How it works under the hood — embedding queue, decompile pipeline, DB backends |
 | [[Observability]] | Logging, parallelism, dashboard configuration |
+| [[Acknowledgements]] | Credits for the tools, APIs, and communities that make this possible |
 
 ---
 
