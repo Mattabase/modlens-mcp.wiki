@@ -35,6 +35,10 @@ All 24 MCP tools and their actions. Every tool takes a required `action` paramet
 
 ## 2. `mod_bytecode` — Mod JAR Class Analysis
 
+> **For ingested mods only.** Requires `dbId` or `modId` of a mod already in the database. For vanilla Minecraft classes (`net/minecraft/...`), use [`mc_source`](#6-mc_source--vanilla-mc-source--validation) instead.
+>
+> `modId` accepts either a numeric DB id (e.g. `204`) or a string mod identifier (e.g. `"polylib"`) — string IDs are resolved via DB lookup automatically.
+
 | action | Key params | Description |
 |--------|-----------|-------------|
 | `search_class` | dbId, query | Find class by name (CamelCase/prefix/substring) |
@@ -95,6 +99,8 @@ All 24 MCP tools and their actions. Every tool takes a required `action` paramet
 ---
 
 ## 6. `mc_source` — Vanilla MC Source & Validation
+
+> **Use this for vanilla Minecraft classes** (`net/minecraft/...`). Do NOT use `mod_bytecode` for vanilla classes. Requires `version` param (e.g. `"1.21.1"` or `"26.1.2"`).
 
 JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cache/`.
 
@@ -212,14 +218,14 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 
 | action | Key params | Description |
 |--------|-----------|-------------|
-| `get_data_file` | path, version | Raw file from data/ branch |
-| `get_asset_file` | path, version | Raw file from assets/ branch |
-| `list_data_files` | version, directory | List files in a data directory |
-| `diff_data` | path, versionA, versionB | Diff a file between two MC versions |
-| `get_atlas` | atlasId, version | Texture atlas JSON |
-| `get_raw` | branch, path, version | Raw file from any mcmeta branch |
-| `compare_versions` | versionA, versionB | High-level version comparison |
-| `get_changelog` | version | Version changelog |
+| `get_data` | filePath, version | Raw file from data/ branch |
+| `get_asset` | filePath, version | Raw file from assets/ branch |
+| `list_files` | dirPath, version, branch | List files in a directory. **All three params required.** branch=`data`\|`assets`\|`registries`\|`summary`\|`diff`\|`atlas` |
+| `diff` | filePath, versionA, versionB, branch? | Diff a file between two MC versions |
+| `atlas` | version, atlas? | Texture atlas JSON |
+| `raw` | ref, filePath | Raw file from any mcmeta branch |
+| `compare` | versionA, versionB, branch? | High-level version comparison |
+| `changelog` | version, branch? | Version changelog |
 
 ---
 
@@ -320,8 +326,10 @@ Uses a `report` parameter (not `action`). All reports accept an optional `savePa
 | `pack_sidedness` | mcVersion?, loader? | Classify all mods in the DB by sidedness in one pass |
 | `complexity` | mcVersion?, loader? | Class/mixin/AT/AW complexity score per mod — ranked for perf/crash triage |
 | `pack_changelog` | oldIds, newIds | Diff two pack snapshots by DB id lists — added/removed/updated mods |
+| `data_conflicts` | dataType?, mcVersion?, loader?, limit? | Find `data/` paths (recipes, loot_tables, advancements, etc.) shipped by 2+ mods — last-loaded mod silently wins |
 
 `assetType` filter: `textures` \| `models` \| `sounds` \| `blockstates` \| `shaders` \| `all`
+`dataType` filter: `recipe` \| `loot_tables` \| `advancements` \| `tags` \| `structures` \| `all`
 
 ---
 

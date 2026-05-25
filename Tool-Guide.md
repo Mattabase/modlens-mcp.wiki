@@ -6,6 +6,25 @@ All examples assume the `modlens` MCP server is connected. You can also run any 
 
 ---
 
+## Which tool should I use?
+
+| I want to... | Use this tool |
+|---|---|
+| Search/read **vanilla Minecraft** classes (`net/minecraft/...`) | `mc_source` (with `version` param) |
+| Search/read classes from an **ingested mod** | `mod_bytecode` (with `dbId` or `modId`) |
+| Browse vanilla **data packs, recipes, tags, loot tables** | `mc_data` |
+| Browse vanilla **files** from misode/mcmeta | `mc_files` |
+| Browse **mod** data (recipes, loot tables, models, etc.) | `mod_data` |
+| Look up **mod metadata**, search, decompile | `mod` |
+| Analyze **mixin conflicts** across mods | `mixin_scan` |
+| Check a **single mod's** mixin targets | `mod_mixins` |
+
+> **Common mistake:** Don't use `mod_bytecode` for vanilla MC classes — it requires an ingested mod. Use `mc_source` instead.
+
+> **Tip:** `modId` on `mod_bytecode`, `mod_mixins`, and `mod` accepts either a numeric DB id (e.g. `204`) or a string mod identifier (e.g. `"polylib"`) — string IDs are resolved via DB lookup.
+
+---
+
 ## Getting started — ingest your first mod
 
 Before using any mod-specific features, you need to ingest the JAR:
