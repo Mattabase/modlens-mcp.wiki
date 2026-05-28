@@ -298,6 +298,19 @@ The `docs seed` and `primers seed` commands populate the database with content f
 
 ---
 
+## Security
+
+Path validation, network hardening, and input sanitization are applied at tool boundaries. See [[Security]] for full details including configurable env var overrides.
+
+Key layers:
+- **`assertJarPath()`** — validates JAR file inputs exist and have `.jar` extension
+- **`validatePath()`** — prevents path traversal in extracted/cached files
+- **URL allowlists** — source downloads restricted to GitHub/GitLab/Codeberg/Bitbucket; primer URLs restricted to known doc hosts
+- **Zip-slip protection** — archive entries validated before extraction
+- **`validateDbId()` / `validateClassName()`** — input sanitization at all bytecode tool entry points
+
+---
+
 ## Environment variable reference
 
 | Variable | Default | Purpose |
@@ -310,6 +323,11 @@ The `docs seed` and `primers seed` commands populate the database with content f
 | `CURSEFORGE_API_KEY` | — | Enables `sync_curseforge` and CurseForge pack sync |
 | `MODRINTH_TOKEN` | — | Higher Modrinth rate limits |
 | `MODLENS_BACKUP_DIR` | `~/.modlens-backups` | Override backup directory |
+| `MODLENS_REPORT_ALLOWED_EXTENSIONS` | `.md,.markdown,.txt` | Extra allowed report file extensions |
+| `MODLENS_REPORT_BLOCKED_PATHS` | (system dirs) | Extra blocked path prefixes for report saves |
+| `MODLENS_REPORT_ALLOW_ANY_PATH` | — | Set `1` to disable report save validation |
+| `MODLENS_PRIMER_ALLOWED_HOSTS` | (16 doc hosts) | Extra allowed primer URL hostnames |
+| `MODLENS_PRIMER_ALLOW_ANY_HTTPS` | — | Set `1` to allow any HTTPS primer URL |
 | `JAVA_HOME` | auto-detected | Override JDK path |
 | `DEBUG` | — | Set any value to enable Prisma query logging |
 

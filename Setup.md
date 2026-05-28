@@ -393,10 +393,16 @@ This runs `git pull`, reinstalls dependencies, rebuilds, and then automatically 
 | `MODLENS_DASHBOARD` | No | Dashboard mode: `skip` (default) or `manual` |
 | `MODLENS_DASHBOARD_PORT` | No | Dashboard port (default `3777`) |
 | `MODLENS_LOG_RETENTION_DAYS` | No | Log retention in days (default `30`) |
+| `MODLENS_REPORT_ALLOWED_EXTENSIONS` | No | Extra allowed extensions for report `savePath` (comma-separated, e.g. `.html,.json`). Default: `.md,.markdown,.txt` |
+| `MODLENS_REPORT_BLOCKED_PATHS` | No | Extra blocked path prefixes for report `savePath` (comma-separated). System dirs blocked by default |
+| `MODLENS_REPORT_ALLOW_ANY_PATH` | No | Set `1` to disable all report save path validation |
+| `MODLENS_PRIMER_ALLOWED_HOSTS` | No | Extra allowed hostnames for primer URLs (comma-separated). 16 doc hosts allowed by default |
+| `MODLENS_PRIMER_ALLOW_ANY_HTTPS` | No | Set `1` to allow any HTTPS URL for primers |
 | `JAVA_HOME` | No | Override JDK path (auto-detected otherwise) |
 | `DEBUG` | No | Set to any value to enable Prisma query logging |
 
 > See [[Observability]] for full details on logging, parallelism, and dashboard configuration.
+> See [[Security]] for details on path validation, network hardening, and configurable security overrides.
 
 ---
 

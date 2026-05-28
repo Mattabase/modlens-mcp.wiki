@@ -133,7 +133,7 @@ JARs are downloaded from Mojang's CDN on first use and cached to `~/.modlens-cac
 | action | Key params | Description |
 |--------|-----------|-------------|
 | `find` | symbol, version, sourceNs, targetNs | Translate between official/intermediary/yarn/mojmap |
-| `remap` | inputJar, outputJar, version, toMapping | Remap mod JAR using TinyRemapper |
+| `remap` | inputJar, outputJar, version, toMapping | Remap mod JAR using TinyRemapper. `inputJar` is validated via `assertJarPath`; `outputJar` must end with `.jar` |
 | `parchment` | className, mcVersion | Community parameter names/javadocs for a class |
 | `list_parchment` | mcVersion | Available Parchment builds |
 | `parchment_summary` | mcVersion | Parchment coverage summary |
@@ -299,7 +299,9 @@ Supported `type` values: `recipe` `loot_table` `advancement` `blockstate` `model
 
 ## 18. `reports` — Markdown Report Generation
 
-Uses a `report` parameter (not `action`). All reports accept an optional `savePath` to write the `.md` file to disk.
+Uses a `report` parameter (not `action`). All reports accept an optional `savePath` to write the report to disk.
+
+> **Save path validation:** `savePath` must use an allowed extension (`.md`, `.markdown`, `.txt` by default) and cannot target system directories. See [[Security#report-save-paths]] for override env vars.
 
 | report | Key params | Description |
 |--------|-----------|-------------|
