@@ -74,7 +74,7 @@ All 24 MCP tools and their actions. Every tool takes a required `action` paramet
 
 ---
 
-## 4. `platform` — Modrinth/CurseForge Sync
+## 4. `platform` — Modrinth/CurseForge Sync & Search
 
 | action | Key params | Description |
 |--------|-----------|-------------|
@@ -83,6 +83,8 @@ All 24 MCP tools and their actions. Every tool takes a required `action` paramet
 | `check_updates` | dbId | Check both platforms for newer versions |
 | `batch_sync` | syncModrinth, syncCurseforge, downloadSources, modIdFilter, limit | Bulk sync all unmatched mods |
 | `download_source` | dbId | Download GitHub/GitLab source ZIP |
+| `search` | query, loader?, mcVersion?, limit? | Unified search across both Modrinth and CurseForge — results are deduplicated by slug and sorted by download count. Returns `UnifiedSearchHit[]` with name, slug, description, platform, projectId, downloads, url |
+| `batch_check_updates` | mcVersion?, loader?, modIdFilter?, limit? | Check ALL linked mods for newer versions on Modrinth and CurseForge in one pass. Returns per-mod update info with current vs latest version and download URLs. Throttled to 5 concurrent checks |
 
 ---
 
@@ -329,9 +331,13 @@ Uses a `report` parameter (not `action`). All reports accept an optional `savePa
 | `complexity` | mcVersion?, loader? | Class/mixin/AT/AW complexity score per mod — ranked for perf/crash triage |
 | `pack_changelog` | oldIds, newIds | Diff two pack snapshots by DB id lists — added/removed/updated mods |
 | `data_conflicts` | dataType?, mcVersion?, loader?, limit? | Find `data/` paths (recipes, loot_tables, advancements, etc.) shipped by 2+ mods — last-loaded mod silently wins |
+| `pack_graph` | mcVersion?, loader? | Build a dependency + mixin-overlap graph across all ingested mods. Returns nodes (mods) and edges (dependency/mixin overlap relationships) suitable for visualization |
+| `config_diff` | configDir, mcVersion?, loader? | Compare a modpack's on-disk `config/` directory against default configs bundled in mod JARs. Identifies modified, unchanged, custom (no JAR default), and missing (JAR default not on disk) configs |
+| `health` | mcVersion?, loader? | One-shot modpack health overview — mod count, loader/version breakdown, missing deps (top 10), mixin hotspots (classes hit by 3+ mods), tag conflicts, platform link stats. Use as a fast starting point before drilling into specific actions |
 
 `assetType` filter: `textures` \| `models` \| `sounds` \| `blockstates` \| `shaders` \| `all`
 `dataType` filter: `recipe` \| `loot_tables` \| `advancements` \| `tags` \| `structures` \| `all`
+`configDir`: absolute path to the modpack's `config/` directory (e.g. `C:/modpacks/mypack/config`)
 
 ---
 
@@ -341,6 +347,7 @@ Uses a `report` parameter (not `action`). All reports accept an optional `savePa
 |--------|-----------|-------------|
 | `index` | scriptsDir | Scan a KubeJS scripts directory — produces a per-file breakdown of which event categories are touched (recipes, loot, tags, item/block registration, worldgen, etc.) |
 | `search` | scriptsDir, query, limit? | Full-text search across all scripts in a directory |
+| `semantic_search` | scriptsDir, query, limit? | Meaning-based search across KubeJS scripts using Ollama embeddings (requires Ollama). Results are cached in memory (up to 500 entries) for fast repeat queries |
 
 `scriptsDir`: absolute path to the `kubejs/` folder or a subfolder like `kubejs/server_scripts/`
 

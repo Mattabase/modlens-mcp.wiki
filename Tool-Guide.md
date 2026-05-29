@@ -240,7 +240,7 @@ NeoForge and Fabric API must be ingested first via `mc_versions ingest_neoforge`
 
 ---
 
-## Platform sync
+## Platform sync & search
 
 ### Modrinth / CurseForge lookup
 
@@ -250,9 +250,27 @@ NeoForge and Fabric API must be ingested first via `mc_versions ingest_neoforge`
 
 > Check if there are newer versions of mod 5
 
+### Unified platform search
+
+Search both Modrinth and CurseForge in one call — results are deduplicated and sorted by downloads:
+
+> Search Modrinth and CurseForge for "create" mods for NeoForge
+
+> Search platforms for "JEI" filtered to MC 26.1.2
+
 ### Batch sync
 
 > Sync all unmatched mods with Modrinth
+
+### Batch update check
+
+Check all linked mods for newer versions in one pass:
+
+> Check all mods for updates on Modrinth and CurseForge
+
+> Check NeoForge 26.1.2 mods for updates
+
+Returns a summary with counts and per-mod update details (current vs latest version, download URLs).
 
 ---
 
@@ -394,6 +412,32 @@ A conflict means 2+ mods ship the same `assets/` path — the last-loaded mod si
 
 > Rank all NeoForge mods by mixin + AT/AW complexity for crash triage
 
+### Pack dependency graph
+
+> Build a dependency graph across all ingested NeoForge mods
+
+Returns nodes (mods) and edges (dependency and mixin-overlap relationships) suitable for visualization tools.
+
+### Config drift detection
+
+Compare a modpack's on-disk config directory against the defaults bundled inside mod JARs:
+
+> Compare configs at `C:/modpacks/mypack/config` against JAR defaults
+
+> Diff configs at `C:/modpacks/mypack/config` for NeoForge 26.1.2 mods
+
+Identifies modified configs (changed from JAR default), custom configs (no JAR default found), and missing configs (JAR ships a default but no file on disk).
+
+### Pack health overview
+
+Get a one-shot health summary of the entire modpack:
+
+> Show pack health for NeoForge 26.1.2
+
+> Give me a health overview of all ingested mods
+
+Returns mod count, loader/version breakdown, missing deps (top 10), mixin hotspots (classes targeted by 3+ mods), tag conflicts, and platform link stats (how many mods are linked to Modrinth/CurseForge). Use as a starting point before drilling into specific issues.
+
 ---
 
 ## KubeJS scripts
@@ -407,6 +451,16 @@ This produces a per-file breakdown of what each script touches — recipe overri
 ### Search scripts
 
 > Search KubeJS scripts in `C:/modpacks/mypack/kubejs` for "steel_ingot"
+
+### Semantic search (requires Ollama)
+
+Search scripts by meaning rather than exact keywords:
+
+> Semantically search KubeJS scripts at `C:/modpacks/mypack/kubejs` for "ore processing recipes"
+
+> Find KubeJS scripts related to "custom enchantment" in `C:/modpacks/mypack/kubejs`
+
+Results are cached in memory for fast repeat queries.
 
 ---
 

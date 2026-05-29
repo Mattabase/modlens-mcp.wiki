@@ -108,6 +108,45 @@ Used consistently across: `mod_bytecode` (all actions), `mod` (decompile, source
 
 Class name parameters are validated for format before use in bytecode analysis operations.
 
+### Platform hash input validation
+
+SHA-512 and Murmur2 hash values are validated before being sent to Modrinth/CurseForge APIs. Invalid formats (wrong length, non-hex characters) are rejected with a descriptive error before any network call is made.
+
+### FTS LIKE metacharacter escaping
+
+Full-text search queries that use SQL `LIKE` patterns (e.g. in `docs search`) escape metacharacters (`%`, `_`, `\`) before interpolation. This prevents user-supplied wildcards from altering query semantics.
+
+---
+
+## API response safety
+
+### `safeJson` helper
+
+All external API calls (Modrinth, CurseForge, modpacks.ch) are wrapped in `safeJson()` which:
+- Validates the response `Content-Type` header is `application/json` before parsing
+- Returns a typed error instead of crashing on HTML error pages, empty responses, or non-JSON payloads
+- Protects against CDN edge cases (e.g. Cloudflare captcha pages returning HTML with a 200 status)
+
+### Error response truncation
+
+Tool error responses include a truncated stack trace (first 3 frames) for debuggability. Full stack traces are never exposed to prevent information leakage.
+
+---
+
+## Resource safety
+
+### SQLite FTS handle lifecycle
+
+All SQLite FTS5 operations (open → query → close) are wrapped in `try/finally` to prevent database handle leaks on error. If a query throws, the handle is still properly closed.
+
+### Embedding text chunking
+
+The `chunkText()` function includes a guard against infinite loops: if the overlap parameter is greater than or equal to the chunk size, it is clamped to zero. This prevents an edge case where the sliding window never advances.
+
+### Embedding cache
+
+KubeJS semantic search caches embeddings in memory. The cache is capped at 500 entries with oldest-first eviction to prevent unbounded memory growth.
+
 ---
 
 ## File integrity

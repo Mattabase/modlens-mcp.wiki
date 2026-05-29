@@ -19,6 +19,7 @@ AI client (VS Code / Claude)
         ├── java-tools.ts     Vineflower, javap, mcsrc-indexer.jar
         ├── embed-queue.ts    Background semantic embedding worker
         ├── embeddings.ts     Ollama /api/embeddings client
+        ├── fetch-utils.ts    safeJson — validated JSON parsing for API responses
         └── tools/            One file per tool group
 
   dist/dashboard/server.js  ←→  activity.db  (standalone HTTP dashboard)
